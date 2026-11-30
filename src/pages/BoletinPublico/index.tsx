@@ -7,7 +7,9 @@ import { ApiResponse } from '@/interfaces/common'
 import HttpService from '@/services/http'
 import { BoletinDinamicoDatos, crearBoletinDinamico } from '@/pages/NewsletterInteractive/dinamico/motor'
 import { nombreMes, precargar } from '@/pages/NewsletterInteractive/meses'
+import BarraDelTelefono from '@/pages/NewsletterInteractive/BarraDelTelefono'
 import PantallaDeCarga from '@/pages/NewsletterInteractive/PantallaDeCarga'
+import useSeccionesDelMotor from '@/pages/NewsletterInteractive/useSeccionesDelMotor'
 import { useAvanceDeCarga } from '@/pages/NewsletterInteractive/useAvanceDeCarga'
 
 type BoletinPublico = BoletinDinamicoDatos & { piel: 'p9' | 'p10' | 'p11', year_month: string }
@@ -66,6 +68,8 @@ const BoletinPublicoPage = () => {
     const vacio = !!datos && !datos.personas?.length
 
     const hostRef = useRef<HTMLDivElement>(null)
+    const [enJunta, setEnJunta] = useState(false)
+    const [indiceAbierto, setIndiceAbierto] = useState(false)
     useEffect(() => {
         if (!hostRef.current || !datos || !mostrar || vacio) return
         window.scrollTo(0, 0)
@@ -73,8 +77,14 @@ const BoletinPublicoPage = () => {
         const extra = document.createElement('style')
         extra.textContent = ESTILO_PUBLICO
         hostRef.current.shadowRoot?.appendChild(extra)
-        return () => boletin.destruir()
+        // en Modo junta mandan las flechas del motor: la barra del teléfono se esconde
+        const pagina = hostRef.current.shadowRoot?.querySelector('.pagina')
+        const vigia = pagina ? new MutationObserver(() => setEnJunta(pagina.classList.contains('junta'))) : null
+        if (pagina) vigia?.observe(pagina, { attributes: true, attributeFilter: ['class'] })
+        return () => { vigia?.disconnect(); boletin.destruir() }
     }, [datos, mostrar, piel, vacio])
+    /* En el teléfono: Secciones y Presentar abajo (aquí no hay «Compartir»: la liga ya es lo compartido) */
+    const barra = useSeccionesDelMotor(hostRef, !!datos && mostrar && !vacio)
 
     const mes = datos?.year_month ? nombreMes(datos.year_month).toLowerCase() : ''
     const aviso = noAbre ? 'Esta liga ya no está disponible. Pídele a tu Directora la nueva.'
@@ -92,6 +102,10 @@ const BoletinPublicoPage = () => {
                 />
             )}
             <div ref={hostRef} />
+            {!!datos && mostrar && !aviso && !enJunta && barra.secciones.length > 0 && (
+                <BarraDelTelefono tono={piel === 'p11' ? 'claro' : 'oscuro'} secciones={barra.secciones} actual={barra.actual} avance={barra.avance}
+                    indiceAbierto={indiceAbierto} onIndice={setIndiceAbierto} onIr={barra.irA} onPresentar={barra.presentar} />
+            )}
         </div>
     )
 }

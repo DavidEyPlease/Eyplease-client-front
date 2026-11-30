@@ -8,11 +8,13 @@ import { ApiResponse, NewsletterTypes } from '@/interfaces/common'
 import HttpService from '@/services/http'
 import useAuthStore from '@/store/auth'
 import { LIGA_LO_QUIERO, MES_DEL_EJEMPLO, ofrecerBoletinDinamico, planConBoletinDinamico, puedeVerBoletinDinamico } from './acceso'
+import BarraDelTelefono from './BarraDelTelefono'
 import { BoletinDinamicoDatos, crearBoletinDinamico } from './dinamico/motor'
 import { esMes, etiquetaMes as monthLabel, precargar, ultimosMeses as lastMonths } from './meses'
 import PantallaDeCarga from './PantallaDeCarga'
 import CompartirLiga from './CompartirLiga'
 import { useAvanceDeCarga } from './useAvanceDeCarga'
+import useSeccionesDelMotor from './useSeccionesDelMotor'
 
 type Ajustes = NonNullable<BoletinDinamicoDatos['ajustes']>
 type Persona = { foto?: string | null, fotoOriginal?: string | null }
@@ -93,6 +95,8 @@ const NewsletterInteractivePage = () => {
     const hostRef = useRef<HTMLDivElement>(null)
     /* En Modo junta el botón de compartir se esconde: la pantalla es para presentar */
     const [enJunta, setEnJunta] = useState(false)
+    const [indiceAbierto, setIndiceAbierto] = useState(false)
+    const [pedirCompartir, setPedirCompartir] = useState(0)
     useEffect(() => {
         if (!hostRef.current || !datos || !mostrar || vacio) return
         window.scrollTo(0, 0)
@@ -124,6 +128,9 @@ const NewsletterInteractivePage = () => {
         if (pagina) vigia?.observe(pagina, { attributes: true, attributeFilter: ['class'] })
         return () => { vigia?.disconnect(); boletin.destruir() }
     }, [datos, ejemplo, months, mostrar, piel, vacio])
+
+    /* En el teléfono: la barra de abajo (Secciones, Presentar, Compartir) con lo que lleva recorrido */
+    const barra = useSeccionesDelMotor(hostRef, !!datos && mostrar && !vacio)
 
     if (!initialLoading && !user) return <Navigate to={APP_ROUTES.AUTH.SIGN_IN} replace />
 
@@ -161,7 +168,12 @@ const NewsletterInteractivePage = () => {
             <div ref={hostRef} />
             {/* La liga para su unidad (se abre sin cuenta, sólo para ver): sólo con su boletín, no en el ejemplo */}
             {!ejemplo && abierto && !!datos && mostrar && !vacio && (
-                <CompartirLiga yearMonth={yearMonth} piel={piel} mes={typeof datos.mes === 'string' && datos.mes ? datos.mes.toLowerCase() : monthLabel(yearMonth).split(' ')[0].toLowerCase()} oculto={enJunta} />
+                <CompartirLiga yearMonth={yearMonth} piel={piel} mes={typeof datos.mes === 'string' && datos.mes ? datos.mes.toLowerCase() : monthLabel(yearMonth).split(' ')[0].toLowerCase()} oculto={enJunta} pedido={pedirCompartir} />
+            )}
+            {!!datos && mostrar && !aviso && !enJunta && barra.secciones.length > 0 && (
+                <BarraDelTelefono tono={piel === 'p11' ? 'claro' : 'oscuro'} secciones={barra.secciones} actual={barra.actual} avance={barra.avance}
+                    indiceAbierto={indiceAbierto} onIndice={setIndiceAbierto} onIr={barra.irA} onPresentar={barra.presentar}
+                    onCompartir={!ejemplo && abierto ? () => setPedirCompartir(n => n + 1) : undefined} />
             )}
             {/* El ejemplo se dice ejemplo todo el tiempo, y desde ahí se pide (o se abre el suyo, si ya lo tiene) */}
             {ejemplo && mostrar && (

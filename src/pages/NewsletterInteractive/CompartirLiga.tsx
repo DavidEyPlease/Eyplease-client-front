@@ -22,7 +22,16 @@ const fecha = (iso: string) => new Date(iso).toLocaleDateString('es-MX', { day: 
  * y sólo para ver (`/b/{token}`; David, 11-nov-2026). Al abrir el panel se crea (o se alarga la que ya había); desde
  * ahí se copia o se manda por WhatsApp, se ve cuántas veces la abrieron y se puede dejar de compartir.
  */
-const CompartirLiga = ({ yearMonth, piel, mes, oculto }: { yearMonth: string, piel: 'p9' | 'p10' | 'p11', mes: string, oculto: boolean }) => {
+interface Props {
+    yearMonth: string
+    piel: 'p9' | 'p10' | 'p11'
+    mes: string
+    oculto: boolean
+    /** Cada vez que cambia (y no es 0) se abre el panel: lo pide «Compartir» de la barra del teléfono */
+    pedido?: number
+}
+
+const CompartirLiga = ({ yearMonth, piel, mes, oculto, pedido = 0 }: Props) => {
     const [abierto, setAbierto] = useState(false)
     const [liga, setLiga] = useState<LigaBoletin | null>(null)
     const [cargando, setCargando] = useState(false)
@@ -44,6 +53,9 @@ const CompartirLiga = ({ yearMonth, piel, mes, oculto }: { yearMonth: string, pi
             setCargando(false)
         }
     }
+
+    // «Compartir» de la barra del teléfono
+    useEffect(() => { if (pedido) abrir() }, [pedido]) // eslint-disable-line react-hooks/exhaustive-deps
 
     const mensaje = liga ? `Así cerramos ${mes} en la unidad 💗 Ábrelo y míralo completo: ${liga.url}` : ''
 
@@ -75,7 +87,7 @@ const CompartirLiga = ({ yearMonth, piel, mes, oculto }: { yearMonth: string, pi
     if (oculto) return null
 
     return (
-        <div className="fixed right-3 bottom-4 z-50 flex flex-col items-end gap-2 md:right-6 md:bottom-6">
+        <div className="fixed right-3 bottom-[calc(env(safe-area-inset-bottom)+92px)] z-50 flex flex-col items-end gap-2 md:right-6 md:bottom-6">
             {abierto && (
                 <div className="w-[min(360px,calc(100vw-24px))] rounded-2xl bg-[#1b0f2b]/95 p-4 text-white shadow-[0_24px_50px_-18px_rgba(0,0,0,.9)] ring-1 ring-white/15 backdrop-blur-md">
                     <div className="flex items-start justify-between gap-3">
@@ -102,7 +114,7 @@ const CompartirLiga = ({ yearMonth, piel, mes, oculto }: { yearMonth: string, pi
                 </div>
             )}
             {!abierto && (
-                <button type="button" onClick={abrir} className="flex h-11 cursor-pointer items-center gap-2 rounded-full bg-white px-4 text-[13.5px] font-extrabold text-[#4E31C0] shadow-[0_14px_30px_-12px_rgba(0,0,0,.8)] ring-1 ring-black/5">
+                <button type="button" onClick={abrir} className="hidden h-11 cursor-pointer items-center gap-2 rounded-full bg-white px-4 text-[13.5px] font-extrabold text-[#4E31C0] shadow-[0_14px_30px_-12px_rgba(0,0,0,.8)] ring-1 ring-black/5 md:flex">
                     <Link2Icon className="size-4" /> Compartir con tu unidad
                 </button>
             )}

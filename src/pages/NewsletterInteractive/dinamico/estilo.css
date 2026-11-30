@@ -1050,3 +1050,38 @@ img { -webkit-user-drag: none; user-select: none; }
     .pagina[data-piel="p11"] .adorno-copos { width: 96px; }
     .pagina[data-piel="p11"] .entrada .letras .l1 { width: 100%; }
 }
+
+.desliza { display: none; }
+@keyframes desliza { 50% { transform: translateX(5px); } }
+
+/* =====================================================================================================
+   Teléfono: las listas de tarjetas que se apilaban una pantalla tras otra (podio, Círculo Rosa, Iniciadoras, Productos,
+   Cumpleaños, Aniversarios) se deslizan de lado, a todo lo ancho, con la siguiente asomándose. Abajo va la barra de
+   Secciones/Presentar/Compartir (BarraDelTelefono.tsx), así que el final de la página deja su espacio.
+   ===================================================================================================== */
+@media (max-width: 760px) {
+    .tres, .cr-hitos, .vitrina, .pasteles, .anios, .pares {
+        display: flex; flex-wrap: nowrap; justify-content: flex-start; align-items: stretch; gap: 14px;
+        width: 100vw; max-width: none; justify-self: start; margin-left: calc(50% - 50vw); margin-right: 0;
+        padding: 10px 9vw 24px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory; scroll-padding-inline: 9vw; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .tres::-webkit-scrollbar, .cr-hitos::-webkit-scrollbar, .vitrina::-webkit-scrollbar, .pasteles::-webkit-scrollbar,
+    .anios::-webkit-scrollbar, .pares::-webkit-scrollbar { display: none; }
+    .tres > *, .cr-hitos > *, .vitrina > *, .pasteles > *, .anios > *, .pares > * { flex: 0 0 76vw; width: auto; scroll-snap-align: center; }
+    /* la que se asoma tiene que verse: en el carrusel las tarjetas ya no esperan a «aparecer» al bajar */
+    .tres > .lugar, .cr-hitos > .revela, .vitrina > .revela, .pasteles > .revela, .anios > .revela, .pares > .revela { opacity: 1; transform: none; }
+    /* el podio en su orden (1.º, 2.º, 3.º) y del mismo alto: ya no escalonado */
+    .lugar.l1 { order: 1; } .lugar.l2 { order: 2; } .lugar.l3 { order: 3; }
+    .lugar.l2, .lugar.l3 { margin-top: 0; }
+    .lugar .ovalo, .lugar.l1 .ovalo { width: min(46vw, 190px); }
+    /* Modo junta en el teléfono: la barra de flechas cabe completa (antes «Salir» quedaba cortado) */
+    .hud-junta { left: 10px; right: 10px; translate: none; bottom: calc(env(safe-area-inset-bottom) + 12px); }
+    .j-txt { min-width: 0; max-width: none; flex: 1; }
+    .prod.p1 { grid-row: auto; grid-column: auto; }
+    /* «Desliza»: la pista bajo cada carrusel (sólo si hay más de una tarjeta) */
+    .desliza { display: flex; align-items: center; justify-content: center; gap: 6px; margin: -8px 0 22px; font-size: 11.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgba(var(--marfil-rgb), .6); }
+    .desliza::after { content: '→'; font-size: 14px; letter-spacing: 0; animation: desliza 1.6s ease-in-out infinite; }
+    :is(.tres, .cr-hitos, .vitrina, .pasteles, .anios, .pares):not(:has(> :nth-child(2))) + .desliza { display: none; }
+    main { padding-bottom: 96px; }
+}

@@ -133,7 +133,7 @@ export const plantilla = (base: string, piel: Piel): string => {
         <section class="podio" id="podio" aria-labelledby="podio-t">
             <p class="kicker">Así cerró <span class="mes"></span></p>
             <h2 id="podio-t">El podio y cómo lo ganaron</h2>
-            <div class="tres"></div>
+            <div class="tres"></div><p class="desliza" aria-hidden="true">Desliza</p>
         </section>
 
         <!-- 3b. Estrellas del trimestre -->
@@ -164,7 +164,7 @@ export const plantilla = (base: string, piel: Piel): string => {
             ${flota('07', 'f-izq')}
             <header class="cab revela"><p class="kicker">Círculo Rosa</p><h2 id="cr-t">La constancia de tu unidad</h2><p class="sub"></p></header>
             <div class="cr-cifras revela"></div>
-            <div class="cr-hitos"></div>
+            <div class="cr-hitos"></div><p class="desliza" aria-hidden="true">Desliza</p>
             <div class="cr-listas revela"></div>
             <div class="cr-entraron revela"></div>
         </section>
@@ -189,7 +189,7 @@ export const plantilla = (base: string, piel: Piel): string => {
         <section class="llegadas" id="iniciadoras" aria-labelledby="lleg-t">
             ${flota('04', 'f-der')}
             <header class="cab revela"><p class="kicker">Iniciadoras</p><h2 id="lleg-t">Quién trajo a quién</h2><p class="sub"></p></header>
-            <div class="pares"></div>
+            <div class="pares"></div><p class="desliza" aria-hidden="true">Desliza</p>
             <h3 class="subtit revela" data-previas hidden>Su primer mes completo</h3>
             <div class="tarjetas"></div>
         </section>
@@ -204,7 +204,7 @@ export const plantilla = (base: string, piel: Piel): string => {
         <!-- 8. Productos -->
         <section class="productos" id="productos" aria-labelledby="prod-t">
             <header class="cab revela"><p class="kicker">Productos del mes</p><h2 id="prod-t">Lo que más pidió tu unidad</h2><p class="sub"></p></header>
-            <div class="vitrina"></div>
+            <div class="vitrina"></div><p class="desliza" aria-hidden="true">Desliza</p>
             <div class="ordena revela"></div>
         </section>
 
@@ -213,14 +213,14 @@ export const plantilla = (base: string, piel: Piel): string => {
             ${flota('05', 'f-izq')}
             <header class="cab revela"><p class="kicker">Cumpleaños de <span class="mes-curso"></span></p><h2 id="cum-t">Las que celebran este mes</h2><p class="sub"></p></header>
             <div class="cinta revela" aria-hidden="true"></div>
-            <div class="pasteles"></div>
+            <div class="pasteles"></div><p class="desliza" aria-hidden="true">Desliza</p>
         </section>
 
         <!-- 10. Aniversarios del mes en curso -->
         <section class="fiesta aniv" id="aniversarios" aria-labelledby="ani-t">
             <header class="cab revela"><p class="kicker">Aniversarios de <span class="mes-curso"></span></p><h2 id="ani-t">Años de ser Mary Kay</h2><p class="sub"></p></header>
             <div class="linea-anios revela"></div>
-            <div class="anios"></div>
+            <div class="anios"></div><p class="desliza" aria-hidden="true">Desliza</p>
         </section>
 
         <section class="cierre">
