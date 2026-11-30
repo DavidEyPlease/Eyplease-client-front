@@ -1035,7 +1035,31 @@ img { -webkit-user-drag: none; user-select: none; }
 .pagina[data-piel="p11"] .dire .dire-tit { color: var(--rosa); }
 .pagina[data-piel="p11"] .cab-honor .tit-h img { width: min(100%, 560px); }
 .pagina[data-piel="p11"] .cab-honor .emb { filter: drop-shadow(0 26px 34px rgba(84, 52, 24, .28)); }
-.pagina[data-piel="p11"] .cierre > img { width: 170px; opacity: 1; }
+.pagina[data-piel="p11"] .cierre > img.mk { width: 170px; opacity: 1; }
+/* Toques navideños de la 11, todos con piezas de su arte: nieve de copos de diamante detrás de todo, copos en las
+   orillas de las secciones, un copo a cada lado de cada encabezado y la estrella con moño rojo del sobre en el cierre. */
+.pagina[data-piel="p11"] .nieve { position: absolute; inset: 0; overflow: hidden; }
+.pagina[data-piel="p11"] .nieve i { position: absolute; top: -40px; left: var(--x); width: var(--s); aspect-ratio: 160 / 173; opacity: var(--o);
+    background: var(--copo) center / contain no-repeat; animation: nieve var(--t) linear var(--d) infinite; will-change: transform; }
+@keyframes nieve { 0% { transform: translate3d(0, -5vh, 0) rotate(0); } 50% { transform: translate3d(26px, 55vh, 0) rotate(110deg); } 100% { transform: translate3d(-8px, 112vh, 0) rotate(220deg); } }
+.pagina[data-piel="p11"] .flota { position: absolute; z-index: 0; width: clamp(44px, 5vw, 78px); height: auto; pointer-events: none; animation: flotar 8s ease-in-out infinite alternate; filter: drop-shadow(0 6px 10px rgba(84, 52, 24, .18)); }
+.pagina[data-piel="p11"] main > section:has(> .flota) { position: relative; }
+.pagina[data-piel="p11"] .f-der { top: 64px; right: max(14px, 4vw); }
+.pagina[data-piel="p11"] .f-izq { top: 64px; left: max(14px, 4vw); animation-delay: -4s; }
+.pagina[data-piel="p11"] .f-bajo { top: auto; bottom: 40px; }
+.pagina[data-piel="p11"] .copo-f.c04, .pagina[data-piel="p11"] .copo-f.c07 { width: clamp(32px, 3.4vw, 54px); }
+.pagina[data-piel="p11"] .cab .kicker::before, .pagina[data-piel="p11"] .cab .kicker::after { content: ''; display: inline-block; width: 14px; height: 15px; margin: 0 9px; vertical-align: -2px; background: var(--copo) center / contain no-repeat; }
+.pagina[data-piel="p11"] .copos-c { display: flex; align-items: center; gap: 10px; margin-bottom: -4px; }
+.pagina[data-piel="p11"] .copos-c img { width: 30px; height: auto; filter: drop-shadow(0 6px 8px rgba(84, 52, 24, .2)); animation: flotar 6s ease-in-out infinite alternate; }
+.pagina[data-piel="p11"] .copos-c img:nth-child(2) { width: 46px; animation-delay: -2s; }
+.pagina[data-piel="p11"] .copos-c img:nth-child(3) { animation-delay: -4s; }
+.pagina[data-piel="p11"] .cierre .fiestas { margin: 0; font: italic 600 clamp(28px, 3.2vw, 40px)/1.1 var(--display); color: var(--rosa); }
+@media (prefers-reduced-motion: reduce) { .pagina[data-piel="p11"] .nieve { display: none; } .pagina[data-piel="p11"] .flota, .pagina[data-piel="p11"] .copos-c img { animation: none; } }
+@media (max-width: 760px) {
+    .pagina[data-piel="p11"] .flota { width: 34px; }
+    .pagina[data-piel="p11"] .f-der, .pagina[data-piel="p11"] .f-izq { top: 58px; }
+}
+
 /* lo que en las pieles oscuras es «papel claro sobre vino» (globos, ajustes) aquí va blanco con letra café */
 .pagina[data-piel="p11"] .globo, .pagina[data-piel="p11"] .ajustes { background: #fffaf4; color: var(--tinta); box-shadow: 0 0 0 1px rgba(var(--oro-rgb), .25), 0 24px 50px -24px rgba(84, 52, 24, .5); }
 .pagina[data-piel="p11"] .ajustes .kicker { color: var(--rosa); }

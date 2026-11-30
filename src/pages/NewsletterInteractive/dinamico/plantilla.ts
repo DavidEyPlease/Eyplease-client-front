@@ -11,11 +11,17 @@ export const plantilla = (base: string, piel: Piel): string => {
     const p9 = piel === 'p9'
     const p11 = piel === 'p11'
     // un adorno suelto del kit de la 9, en la orilla de una sección (no tapa texto ni fotos)
-    const flota = (n: string, lugar: string) => (p9 ? `<img class="flota ${lugar}" src="${base}/kit-f${n}.webp" alt="" aria-hidden="true">` : '')
+    const flota = (n: string, lugar: string) => (p9 ? `<img class="flota ${lugar}" src="${base}/kit-f${n}.webp" alt="" aria-hidden="true">`
+        : p11 ? `<img class="flota copo-f c${n} ${lugar}" src="${base}/copo.webp" alt="" aria-hidden="true">` : '')
+    // la 11: nieve de copos de diamante (los de su arte) cayendo despacio detrás de todo
+    const nieve = () => Array.from({ length: 14 }, (_, i) => {
+        const x = (i * 37 + 11) % 100
+        return `<i style="--x:${x}%;--s:${12 + (i * 7) % 16}px;--d:-${(i * 2.3).toFixed(1)}s;--t:${16 + (i * 5) % 14}s;--o:${(.3 + (i % 4) * .08).toFixed(2)}"></i>`
+    }).join('')
     return `
-<div class="pagina">
+<div class="pagina"${p11 ? ` style="--copo:url(${base}/copo.webp)"` : ''}>
     <div class="fondo" aria-hidden="true"${p9 ? ` style="--fondo-h:url(${base}/kit-fondo-h.webp);--fondo-v:url(${base}/kit-fondo-v.webp)"` : ''}>${p11
-        ? `<img class="adorno-cortina" src="${base}/adorno_cortina.webp" alt="" width="410" height="1000"><img class="adorno-copos" src="${base}/adorno_copos.webp" alt="" width="392" height="448">`
+        ? `<img class="adorno-cortina" src="${base}/adorno_cortina.webp" alt="" width="410" height="1000"><img class="adorno-copos" src="${base}/adorno_copos.webp" alt="" width="392" height="448"><div class="nieve">${nieve()}</div>`
         : ''}</div>
 
     <header class="barra">
@@ -225,11 +231,12 @@ export const plantilla = (base: string, piel: Piel): string => {
 
         <section class="cierre">
             ${flota('02', 'f-der')}${flota('08', 'f-izq f-bajo')}
+            ${p11 ? `<div class="copos-c" aria-hidden="true"><img src="${base}/copo.webp" alt=""><img src="${base}/copo.webp" alt=""><img src="${base}/copo.webp" alt=""></div><p class="fiestas">¡Felices fiestas!</p>` : ''}
             <figure class="firma">
                 <div class="ovalo-f"></div>
                 <figcaption><p class="mensaje-d" hidden></p><b class="dire-nombre"></b><span class="dire-nivel"></span></figcaption>
             </figure>
-            ${p11 ? `<img src="${base}/honor_mk.webp" alt="Mary Kay" width="247" height="37">` : `<img src="${base}/honor_mk.webp" alt="Mary Kay" width="420" height="68">`}
+            ${p11 ? `<img class="mk" src="${base}/honor_mk.webp" alt="Mary Kay" width="247" height="37">` : `<img src="${base}/honor_mk.webp" alt="Mary Kay" width="420" height="68">`}
             <p>Cada orden movió la carrera. <b><span class="mes-curso"></span> ya empezó.</b></p>
             <button type="button" class="chico" data-otra>Ver la carrera otra vez</button>
         </section>
