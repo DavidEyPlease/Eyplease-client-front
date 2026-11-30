@@ -7,9 +7,10 @@
  * sube a la web.
  *
  * Esta página no lee nada por su cuenta ni guarda nada: la app hace las llamadas con su sesión y le contesta. Mensajes:
- *  - visor → app: `listo` (ya puede recibir), `pintado` {piel, tono}, `estado` {sections, current, progress, enJunta,
+ *  - visor → app: `listo` (ya puede recibir), `pintado` {piel, tono, mes}, `estado` {sections, current, progress, enJunta,
  *    ajustesAbiertos}, `cambiarMes` {valor}, `volver`, `guardar` {id, cambios} (ajustes o mensaje de cierre).
- *  - app → visor: `datos` {datos, yearMonth, ejemplo, meses, areaSegura}, `respuesta` {id, ok, ajustes}, y los botones de
+ *  - app → visor: `datos` {datos, yearMonth, ejemplo, meses, areaSegura} (con `ejemplo`, el visor usa la unidad de
+ *    ejemplo de la web y no los datos), `respuesta` {id, ok, ajustes}, y los botones de
  *    la app: `irA` {key}, `presentar`, `salirDeJunta`, `ajustes`.
  */
 import { BoletinDinamico, BoletinDinamicoDatos, crearBoletinDinamico } from '@/pages/NewsletterInteractive/dinamico/motor'
@@ -125,7 +126,9 @@ let vigilante: MutationObserver | null = null
 const pulsar = (selector: string) => raiz()?.querySelector<HTMLElement>(selector)?.click()
 
 // ---- Pintar ----
-const pintar = async ({ datos, yearMonth, ejemplo, meses, areaSegura }: DatosDeLaApp) => {
+const pintar = async ({ datos: recibidos, yearMonth, ejemplo, meses, areaSegura }: DatosDeLaApp) => {
+    // La unidad de ejemplo (planes sin el boletín interactivo) es la de la web: la app no la trae
+    const datos = ejemplo ? (await import('@/pages/NewsletterInteractive/ejemplo')).boletinDeEjemplo() : recibidos
     const piel: Piel = pielDelMes(ejemplo ? MES_DEL_EJEMPLO : yearMonth)
     host.style.setProperty('--area-arriba', `${Math.max(0, areaSegura?.arriba ?? 0)}px`)
     host.style.setProperty('--area-abajo', `${Math.max(0, areaSegura?.abajo ?? 0)}px`)
@@ -160,7 +163,7 @@ const pintar = async ({ datos, yearMonth, ejemplo, meses, areaSegura }: DatosDeL
     const botonAjustes = raiz()?.querySelector('[data-ajustes]')
     if (botonAjustes) vigilante.observe(botonAjustes, { attributes: true, attributeFilter: ['aria-expanded'] })
 
-    avisar({ tipo: 'pintado', piel, tono: TONO[piel] })
+    avisar({ tipo: 'pintado', piel, tono: TONO[piel], mes: datos.mes })
     reportar()
 }
 
