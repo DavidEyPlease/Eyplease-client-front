@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 16" width="96" height="16">
+  <!-- Confeti sobre la barra de abajo de la app (Año Nuevo). Se repite a lo ancho. -->
+  <g>
+    <rect x="4" y="10" width="7" height="3" rx="1" fill="#e8b84a" transform="rotate(-14 7 11)"/>
+    <circle cx="17" cy="12" r="2" fill="#e45a8a"/>
+    <path d="M22 13 C26 8 29 15 33 10" fill="none" stroke="#f5c451" stroke-width="1.6" stroke-linecap="round"/>
+    <rect x="38" y="10.5" width="6" height="2.6" rx="1" fill="#cfd5e2" transform="rotate(22 41 11.8)"/>
+    <circle cx="50" cy="12.6" r="1.6" fill="#e8b84a"/>
+    <rect x="55" y="9.5" width="7" height="3" rx="1" fill="#221d2b" transform="rotate(10 58 11)"/>
+    <path d="M66 12.5 C69 8.5 72 14 76 9.5" fill="none" stroke="#cfd5e2" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="81" cy="12" r="2" fill="#f5c451"/>
+    <rect x="86" y="10.5" width="6" height="2.6" rx="1" fill="#e45a8a" transform="rotate(-20 89 11.8)"/>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 40" width="48" height="40">
+  <!-- Gorrito de fiesta de Año Nuevo para la burbuja del Asistente y la foto de la Directora -->
+  <defs>
+    <clipPath id="cono"><path d="M7 33 L24 4.5 L38 33 Z"/></clipPath>
+    <linearGradient id="oro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".5" stop-color="#e0b04a"/><stop offset="1" stop-color="#a8772f"/></linearGradient>
+  </defs>
+  <path d="M7 33 L24 4.5 L38 33 Z" fill="#221d2b"/>
+  <g clip-path="url(#cono)" fill="url(#oro)">
+    <rect x="-10" y="9" width="70" height="3.4" transform="rotate(-24 24 18)"/>
+    <rect x="-10" y="17" width="70" height="3.4" transform="rotate(-24 24 18)"/>
+    <rect x="-10" y="25" width="70" height="3.4" transform="rotate(-24 24 18)"/>
+    <rect x="-10" y="33" width="70" height="3.4" transform="rotate(-24 24 18)"/>
+  </g>
+  <path d="M24 4.5 L38 33 H30 Z" fill="#000" opacity=".15"/>
+  <rect x="4.5" y="30.5" width="36" height="6" rx="3" fill="url(#oro)"/>
+  <g fill="#fff" opacity=".9"><circle cx="11" cy="33.4" r=".8"/><circle cx="19" cy="32.6" r=".7"/><circle cx="28" cy="33.6" r=".8"/><circle cx="35" cy="32.8" r=".7"/></g>
+  <g stroke="url(#oro)" stroke-width="1.6" stroke-linecap="round">
+    <path d="M24 4.5 l-4 -3"/><path d="M24 4.5 l4.5 -2.6"/><path d="M24 4.5 l0 -4"/><path d="M24 4.5 l-4.6 1"/><path d="M24 4.5 l4.6 1.4"/>
+  </g>
+  <circle cx="24" cy="4.5" r="2.4" fill="#ffe08a"/>
+</svg>
