@@ -1046,7 +1046,9 @@ img { -webkit-user-drag: none; user-select: none; }
 .pagina[data-piel="p11"] .sello { color: #fffaf4; }
 .pagina[data-piel="p11"] .lugar .medalla { color: #fffaf4; box-shadow: 0 10px 20px -8px rgba(84, 52, 24, .5), 0 0 0 4px #fffaf4; }
 @media (max-width: 760px) {
-    .pagina[data-piel="p11"] .adorno-cortina { width: 92px; }
+    .pagina[data-piel="p11"] .adorno-cortina { display: none; }
+    .pagina[data-piel="p11"] .entrada { position: relative; }
+    .pagina[data-piel="p11"] .entrada::before { content: ''; position: absolute; left: 0; top: 0; width: 84px; height: 205px; background: var(--cortina) left top / contain no-repeat; pointer-events: none; }
     .pagina[data-piel="p11"] .adorno-copos { width: 96px; }
     .pagina[data-piel="p11"] .entrada .letras .l1 { width: 100%; }
 }
@@ -1084,4 +1086,32 @@ img { -webkit-user-drag: none; user-select: none; }
     .desliza::after { content: '→'; font-size: 14px; letter-spacing: 0; animation: desliza 1.6s ease-in-out infinite; }
     :is(.tres, .cr-hitos, .vitrina, .pasteles, .anios, .pares):not(:has(> :nth-child(2))) + .desliza { display: none; }
     main { padding-bottom: 96px; }
+
+    /* La carrera con formato de teléfono: arriba una tarjeta con el día y la líder (su foto completa: la caja ya no
+       recorta el filo), en medio las filas y abajo los controles ARRIBA de la barra de Secciones/Presentar/Compartir. */
+    .escenario { height: 100svh; min-height: 600px; padding: calc(var(--barra) + 14px) 12px calc(env(safe-area-inset-bottom) + 96px); gap: 10px; }
+    .lado { overflow: visible; align-items: center; padding: 10px 14px; border-radius: 20px;
+        background: rgba(var(--hondo-rgb), .55); box-shadow: 0 0 0 1px rgba(var(--oro-rgb), .22) inset; }
+    .dia { gap: 0; }
+    .dia .num { font-size: 44px; }
+    .dia .de { font-size: 15px; }
+    .lider { row-gap: 1px; }
+    .lider .ovalo { width: 50px; min-width: 50px; aspect-ratio: 1; margin: 4px 6px 4px 4px; box-shadow: 0 0 0 2px var(--oro), 0 0 0 5px rgba(var(--oro-rgb), .15); }
+    .lider .aro { inset: -8px; }
+    .lider .rotulo { font-size: 9px; }
+    .lider .nombre { font-size: 15.5px; max-width: 46vw; }
+    .pie { gap: 6px; }
+    .mandos { gap: 6px; }
+    .momento { bottom: 4px; }
+
+    /* la portada y el Cuadro de Honor dejan libre lo que ocupa la barra de abajo («Empezar» quedaba debajo) */
+    .entrada, .cab-honor { padding-bottom: calc(env(safe-area-inset-bottom) + 104px); }
+    /* las tarjetas del carrusel, del mismo alto y con su contenido arriba (estirado, el hueco quedaba en medio) */
+    .tres > *, .cr-hitos > *, .vitrina > *, .pasteles > *, .anios > *, .pares > * { align-content: start; }
+    /* la portada cabe en una pantalla sin que la barra tape «Empezar» */
+    .entrada { gap: 12px; padding-top: calc(var(--barra) + 24px); }
+    .ovalo-d { width: min(44vw, 180px); }
+    /* el calendario: en un cuadro de teléfono caben dos caritas chicas y el «+N» de las demás */
+    .caras-d .mi { width: 17px; height: 17px; margin-right: -6px; --mf: 6px; box-shadow: 0 0 0 1.5px var(--oro); }
+    .caras-d .mas-d { margin-left: 8px; font-size: 9.5px; }
 }

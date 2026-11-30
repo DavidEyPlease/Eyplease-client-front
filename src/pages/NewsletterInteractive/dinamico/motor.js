@@ -833,7 +833,8 @@ export function crearBoletinDinamico(host, D, op = {}) {
                 sumaS += pts
                 ordS += evs.filter(e => e.tipo === 'compra').length
                 const caras = [...evs].sort((a, b) => b.pts - a.pts)
-                const max = 4
+                // en el cuadro de un teléfono caben dos caritas y el «+N» de las demás
+                const max = telefono() ? 2 : 4
                 const html = caras.slice(0, max).map(e => `<span class="mi${e.n >= 2 ? ' dos' : ''}">${cara(PER.get(e.p))}</span>`).join('') + (caras.length > max ? `<span class="mas-d">+${caras.length - max}</span>` : '')
                 const a = pts ? (.08 + .55 * Math.pow(pts / maxD, .6)).toFixed(3) : 0
                 celdas.push(`<button type="button" class="celda${pts ? '' : ' sin'}${d === fuerte ? ' fuerte' : ''}" data-d="${d}" style="--a:${a};--k:${k++}" aria-pressed="false" aria-label="${d} de ${MES}: ${plural(evs.length, 'orden', 'órdenes')}">`

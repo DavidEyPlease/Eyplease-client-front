@@ -45,7 +45,7 @@ export const plantilla = (base: string, piel: Piel): string => {
 
     <main>
         <!-- 1. Portada: la Directora rodeada de su unidad -->
-        <section class="entrada" aria-labelledby="titulo">
+        <section class="entrada" aria-labelledby="titulo"${p11 ? ` style="--cortina:url(${base}/adorno_cortina.webp)"` : ''}>
             <div class="letras">
                 <h1 id="titulo" class="sr">Reconocimiento de <span class="mes"></span></h1>
                 ${p9 ? `<img class="l1" src="${base}/kit-titulo.webp" alt="" width="1400" height="537">`
