@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 44" width="40" height="44">
+  <!-- Arbolito para la cuenta regresiva de Navidad en Hoy (temporada navideña) -->
+  <style>
+    .luz { animation: luz 2s ease-in-out infinite; } .l2 { animation-delay: -.7s } .l3 { animation-delay: -1.4s }
+    @keyframes luz { 0%, 100% { opacity: .45 } 50% { opacity: 1 } }
+    @media (prefers-reduced-motion: reduce) { .luz { animation: none; opacity: .9 } }
+  </style>
+  <rect x="17" y="35" width="6" height="6" rx="1.2" fill="#8a5a3b"/>
+  <path d="M20 6 L33 22 H27.5 L35 33 H5 L12.5 22 H7 Z" fill="#2f9e63"/>
+  <path d="M20 6 L33 22 H27.5 L35 33 H20 Z" fill="#000" opacity=".12"/>
+  <path d="M11 27 Q20 31 29 25" fill="none" stroke="#f5c451" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M13 18 Q20 21 26 16" fill="none" stroke="#f5c451" stroke-width="1.1" stroke-linecap="round"/>
+  <circle class="luz" cx="14" cy="28" r="1.8" fill="#ff5a6e"/>
+  <circle class="luz l2" cx="24" cy="27.4" r="1.8" fill="#ffd166"/>
+  <circle class="luz l3" cx="18" cy="19.4" r="1.6" fill="#ff5a6e"/>
+  <circle class="luz l2" cx="23.5" cy="17.4" r="1.4" fill="#4fd1ff"/>
+  <path d="M20 1.6 l1.5 3.1 3.4.4-2.5 2.3.7 3.3-3.1-1.7-3.1 1.7.7-3.3-2.5-2.3 3.4-.4z" fill="#ffd166"/>
+</svg>
