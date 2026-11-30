@@ -20,8 +20,8 @@ export function crearBoletinDinamico(host, D, op = {}) {
         l.href = FUENTES
         document.head.appendChild(l)
     }
-    // la piel de la plantilla del mes: la 9 (CELEBRA) o la 10 (Papel en relieve)
-    const piel = op.piel === 'p10' ? 'p10' : 'p9'
+    // la piel de la plantilla del mes: la 9 (CELEBRA), la 10 (Papel en relieve) o la 11 (Navideña, Blanco Perla)
+    const piel = op.piel === 'p10' || op.piel === 'p11' ? op.piel : 'p9'
     const base = op.base || `/boletin/${piel}`
     // En la app del teléfono el documento no hace scroll: lo hace un contenedor fijo que llega en `op.scroller`
     const desplazador = op.scroller || null

@@ -314,6 +314,8 @@ img { -webkit-user-drag: none; user-select: none; }
 .cierre > img { width: 200px; height: auto; opacity: .85; }
 .cierre p { margin: 0; font: 500 clamp(19px, 2vw, 24px)/1.4 var(--nombre); }
 .cierre p b { color: var(--oro); font-weight: 600; }
+/* el mes que ya corre, con mayúscula: «Diciembre ya empezó.» */
+.cierre p .mes-curso { text-transform: capitalize; }
 
 /* ---------- navegación por secciones ---------- */
 .secciones { display: flex; gap: 2px; margin-left: auto; }
@@ -989,3 +991,62 @@ img { -webkit-user-drag: none; user-select: none; }
     .pagina[data-piel="p9"] .f-der, .pagina[data-piel="p9"] .f-izq { width: 54px; top: 64px; }
 }
 @media (prefers-reduced-motion: reduce) { .pagina[data-piel="p9"] .flota { animation: none; } }
+
+/* =====================================================================================================
+   Piel de la Plantilla 11 («Navideña», Blanco Perla, dic-2026): la única CLARA. Papel nacarado, letra café, dorado
+   y un toque de rojo navideño, como el arte de Astra. Los títulos, la corona y el Mary Kay salen de la tinta de su arte;
+   la cortina dorada y los copos van fijos en las esquinas. Letras de su PDF: Playfair Display (títulos), Lora
+   (nombres), Inter (cifras). Las variables «marfil» son aquí la TINTA y «hondo» las superficies claras.
+   ===================================================================================================== */
+.pagina[data-piel="p11"] {
+    --marfil-rgb: 56, 36, 28; --marfil: #38241c; --hondo-rgb: 255, 252, 248;
+    --vino: #ece2d7; --vino-hondo: #f6f0ea; --vino-medio: #e8dccf; --vino-rgb: 236, 226, 215; --vino-medio-rgb: 232, 220, 207;
+    --oro: #a8772f; --oro-rgb: 168, 119, 47; --oro-claro: #d8b066; --oro-medio: #c0924a; --oro-hondo: #84591f; --oro-hondo-rgb: 132, 89, 31;
+    --rosa: #a91f33; --rosa-rgb: 169, 31, 51; --fucsia: #b3263a; --fucsia-rgb: 179, 38, 58; --tinta: #38241c;
+    --foto-1: #fffaf4; --foto-2: #f1e6da; --foto-3: #e2d2c1; --mono-1: #84591f; --barra-2: #a8772f;
+    --display: 'Playfair Display', Georgia, serif; --nombre: 'Lora', Georgia, serif; --cifra: 'Inter', Arial, sans-serif;
+    color: var(--marfil);
+}
+/* el papel nacarado: crema con reflejos rosas, lilas y azules muy suaves (sin imagen: no pesa) */
+.pagina[data-piel="p11"] .fondo {
+    background:
+        radial-gradient(55vw 45vh at 78% 12%, rgba(222, 208, 240, .45), transparent 70%),
+        radial-gradient(50vw 55vh at 18% 58%, rgba(244, 216, 224, .5), transparent 70%),
+        radial-gradient(70vw 50vh at 62% 98%, rgba(210, 228, 238, .45), transparent 70%),
+        linear-gradient(165deg, #fdfaf6, #f4ede5 60%, #efe6dc);
+}
+.pagina[data-piel="p11"] .fondo::after { opacity: .5; }
+.pagina[data-piel="p11"] .adorno-cortina { position: absolute; left: 0; top: 0; width: clamp(96px, 15vw, 280px); height: auto; max-height: 92vh; object-fit: contain; object-position: left top; }
+.pagina[data-piel="p11"] .adorno-copos { position: absolute; right: 0; bottom: 0; width: clamp(130px, 15vw, 250px); height: auto; }
+.pagina[data-piel="p11"] .barra { background: rgba(255, 252, 248, .78); box-shadow: 0 0 0 1px rgba(var(--oro-rgb), .3) inset, 0 18px 40px -26px rgba(84, 52, 24, .45); }
+.pagina[data-piel="p11"] .ir { background: linear-gradient(180deg, #d9b066, #a8772f); color: #fffaf2; box-shadow: 0 0 0 1px rgba(255, 246, 228, .6) inset, 0 14px 30px -14px rgba(132, 89, 31, .6); }
+.pagina[data-piel="p11"] .entrada .lead, .pagina[data-piel="p11"] .lead-h { color: rgba(var(--marfil-rgb), .86); }
+.pagina[data-piel="p11"] .entrada .letras .l1 { width: min(100%, 560px); filter: drop-shadow(0 2px 0 rgba(255, 255, 255, .6)); }
+.pagina[data-piel="p11"] .mes-g {
+    font: 500 italic clamp(40px, 5vw, 74px)/1 var(--display); text-transform: capitalize; letter-spacing: 0;
+    background: none; color: var(--oro); filter: none; margin: -2px 0 0 4px;
+}
+.pagina[data-piel="p11"] .filete-p { display: block; width: min(60%, 320px); height: 10px; margin: 2px 0 4px 6px; opacity: 0; animation: subir 1s var(--ease) .4s forwards;
+    background: radial-gradient(circle at 50% 50%, var(--rosa) 0 3px, transparent 3.5px) center / 12px 10px no-repeat, linear-gradient(90deg, transparent, rgba(var(--oro-rgb), .8) 18%, rgba(var(--oro-rgb), .8) 82%, transparent) center / 100% 1px no-repeat; }
+/* la Directora en óvalo con filo dorado doble, como la portada del PDF */
+.pagina[data-piel="p11"] .foto-d { box-shadow: 0 0 0 3px #fffaf2, 0 0 0 6px var(--oro-claro), 0 0 0 7.5px var(--oro-hondo), 0 40px 70px -34px rgba(84, 52, 24, .6); }
+.pagina[data-piel="p11"] .aro-d { box-shadow: 0 0 0 1px rgba(var(--oro-rgb), .45); }
+.pagina[data-piel="p11"] .resplandor-d { background: radial-gradient(closest-side, rgba(255, 236, 200, .55), rgba(232, 214, 240, .25) 55%, transparent 100%); }
+.pagina[data-piel="p11"] .dire .dire-tit { color: var(--rosa); }
+.pagina[data-piel="p11"] .cab-honor .tit-h img { width: min(100%, 560px); }
+.pagina[data-piel="p11"] .cab-honor .emb { filter: drop-shadow(0 26px 34px rgba(84, 52, 24, .28)); }
+.pagina[data-piel="p11"] .cierre > img { width: 170px; opacity: 1; }
+/* lo que en las pieles oscuras es «papel claro sobre vino» (globos, ajustes) aquí va blanco con letra café */
+.pagina[data-piel="p11"] .globo, .pagina[data-piel="p11"] .ajustes { background: #fffaf4; color: var(--tinta); box-shadow: 0 0 0 1px rgba(var(--oro-rgb), .25), 0 24px 50px -24px rgba(84, 52, 24, .5); }
+.pagina[data-piel="p11"] .ajustes .kicker { color: var(--rosa); }
+.pagina[data-piel="p11"] .cabezal, .pagina[data-piel="p11"] .cabezal span { background: var(--oro-hondo); box-shadow: none; }
+.pagina[data-piel="p11"] .fila.atenua .cuerpo { opacity: .5; }
+/* las piedras claras (perla, diamante) se oscurecen un poco para leerse sobre el papel; sus sellos llevan letra blanca */
+.pagina[data-piel="p11"] .estrellas { --perla: #b49a6c; --diamante: #8297ad; --zafiro: #3f6fd1; --rubi: #c42a4c; --esmeralda: #23996a; }
+.pagina[data-piel="p11"] .sello { color: #fffaf4; }
+.pagina[data-piel="p11"] .lugar .medalla { color: #fffaf4; box-shadow: 0 10px 20px -8px rgba(84, 52, 24, .5), 0 0 0 4px #fffaf4; }
+@media (max-width: 760px) {
+    .pagina[data-piel="p11"] .adorno-cortina { width: 92px; }
+    .pagina[data-piel="p11"] .adorno-copos { width: 96px; }
+    .pagina[data-piel="p11"] .entrada .letras .l1 { width: 100%; }
+}

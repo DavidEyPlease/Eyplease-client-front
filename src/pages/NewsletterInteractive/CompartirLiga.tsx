@@ -22,7 +22,7 @@ const fecha = (iso: string) => new Date(iso).toLocaleDateString('es-MX', { day: 
  * y sólo para ver (`/b/{token}`; David, 11-nov-2026). Al abrir el panel se crea (o se alarga la que ya había); desde
  * ahí se copia o se manda por WhatsApp, se ve cuántas veces la abrieron y se puede dejar de compartir.
  */
-const CompartirLiga = ({ yearMonth, piel, mes, oculto }: { yearMonth: string, piel: 'p9' | 'p10', mes: string, oculto: boolean }) => {
+const CompartirLiga = ({ yearMonth, piel, mes, oculto }: { yearMonth: string, piel: 'p9' | 'p10' | 'p11', mes: string, oculto: boolean }) => {
     const [abierto, setAbierto] = useState(false)
     const [liga, setLiga] = useState<LigaBoletin | null>(null)
     const [cargando, setCargando] = useState(false)

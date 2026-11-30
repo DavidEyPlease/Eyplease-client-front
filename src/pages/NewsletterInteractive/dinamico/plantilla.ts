@@ -2,16 +2,21 @@
    de la API; aquí sólo está la estructura. La piel cambia las piezas de la plantilla que viajan con la web en
    public/boletin/<piel>: los títulos de la portada y del Cuadro de Honor y la pieza que la unidad rodea (el laurel de
    la 10). La 9 trae su KIT WEB (Astra, 22-oct-2026: `kit-*.webp`): títulos y joya sueltos, el marco de la Directora con
-   la silueta de su foto, el fondo de la página y adornos que flotan en las orillas de las secciones. */
-export type Piel = 'p9' | 'p10'
+   la silueta de su foto, el fondo de la página y adornos que flotan en las orillas de las secciones. La 11 («Navideña»,
+   Blanco Perla, dic-2026) es clara: sus títulos, su corona y su Mary Kay salen de la tinta del arte de Astra, y su
+   cortina dorada y sus copos quedan fijos en las esquinas de la pantalla (Boletin-Interactivo/p11/_piezas.py). */
+export type Piel = 'p9' | 'p10' | 'p11'
 
 export const plantilla = (base: string, piel: Piel): string => {
-    const p10 = piel === 'p10'
+    const p9 = piel === 'p9'
+    const p11 = piel === 'p11'
     // un adorno suelto del kit de la 9, en la orilla de una sección (no tapa texto ni fotos)
-    const flota = (n: string, lugar: string) => (p10 ? '' : `<img class="flota ${lugar}" src="${base}/kit-f${n}.webp" alt="" aria-hidden="true">`)
+    const flota = (n: string, lugar: string) => (p9 ? `<img class="flota ${lugar}" src="${base}/kit-f${n}.webp" alt="" aria-hidden="true">` : '')
     return `
 <div class="pagina">
-    <div class="fondo" aria-hidden="true"${p10 ? '' : ` style="--fondo-h:url(${base}/kit-fondo-h.webp);--fondo-v:url(${base}/kit-fondo-v.webp)"`}></div>
+    <div class="fondo" aria-hidden="true"${p9 ? ` style="--fondo-h:url(${base}/kit-fondo-h.webp);--fondo-v:url(${base}/kit-fondo-v.webp)"` : ''}>${p11
+        ? `<img class="adorno-cortina" src="${base}/adorno_cortina.webp" alt="" width="410" height="1000"><img class="adorno-copos" src="${base}/adorno_copos.webp" alt="" width="392" height="448">`
+        : ''}</div>
 
     <header class="barra">
         <button type="button" class="volver" data-volver aria-label="Cerrar el boletín"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -43,9 +48,11 @@ export const plantilla = (base: string, piel: Piel): string => {
         <section class="entrada" aria-labelledby="titulo">
             <div class="letras">
                 <h1 id="titulo" class="sr">Reconocimiento de <span class="mes"></span></h1>
-                ${p10 ? `<img class="l1" src="${base}/portada_titulo.webp" alt="" width="1080" height="191">` : `<img class="l1" src="${base}/kit-titulo.webp" alt="" width="1400" height="537">`}
+                ${p9 ? `<img class="l1" src="${base}/kit-titulo.webp" alt="" width="1400" height="537">`
+                    : p11 ? `<img class="l1" src="${base}/portada_titulo.webp" alt="" width="971" height="137">`
+                    : `<img class="l1" src="${base}/portada_titulo.webp" alt="" width="1080" height="191">`}
                 <p class="mes-g" aria-hidden="true"><span class="mes"></span></p>
-                ${p10 ? `<img class="filete" src="${base}/portada_filete.webp" alt="" width="704" height="72">` : ''}
+                ${piel === 'p10' ? `<img class="filete" src="${base}/portada_filete.webp" alt="" width="704" height="72">` : p11 ? '<span class="filete-p" aria-hidden="true"></span>' : ''}
                 <p class="lead"></p>
                 <button type="button" class="ir" data-ir>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
@@ -53,9 +60,9 @@ export const plantilla = (base: string, piel: Piel): string => {
                 </button>
             </div>
             <figure class="dire">
-                ${p10 ? '<div class="ovalo-d"><div class="aro-d"></div><div class="resplandor-d"></div><div class="foto-d"></div></div>'
-                    : `<div class="ovalo-d" style="--silueta:url(${base}/kit-silueta.webp)"><div class="resplandor-d"></div><div class="foto-d"></div>`
-                    + `<img class="marco-d" src="${base}/kit-marco.webp" alt="" width="800" height="1000">${flota('03', 'f-dire-1')}${flota('05', 'f-dire-2')}</div>`}
+                ${p9 ? `<div class="ovalo-d" style="--silueta:url(${base}/kit-silueta.webp)"><div class="resplandor-d"></div><div class="foto-d"></div>`
+                    + `<img class="marco-d" src="${base}/kit-marco.webp" alt="" width="800" height="1000">${flota('03', 'f-dire-1')}${flota('05', 'f-dire-2')}</div>`
+                    : '<div class="ovalo-d"><div class="aro-d"></div><div class="resplandor-d"></div><div class="foto-d"></div></div>'}
                 <figcaption><small class="dire-tit">Tu Directora</small><b class="dire-nombre"></b><span class="dire-nivel"></span></figcaption>
             </figure>
         </section>
@@ -67,8 +74,10 @@ export const plantilla = (base: string, piel: Piel): string => {
                 <div class="burbujas" aria-hidden="true"></div>
                 <div class="tit-h">
                     <h2 class="sr">Cuadro de Honor</h2>
-                    ${p10 ? `<img src="${base}/honor_linea1.webp" alt="" width="1022" height="223">
-                    <img src="${base}/honor_linea2.webp" alt="" width="1031" height="210">` : `${flota('03', 'f-honor')}<img src="${base}/kit-honor.webp" alt="" width="1400" height="494">`}
+                    ${p9 ? `${flota('03', 'f-honor')}<img src="${base}/kit-honor.webp" alt="" width="1400" height="494">`
+                    : p11 ? `<img src="${base}/honor_titulo.webp" alt="" width="973" height="133">`
+                    : `<img src="${base}/honor_linea1.webp" alt="" width="1022" height="223">
+                    <img src="${base}/honor_linea2.webp" alt="" width="1031" height="210">`}
                     <p class="kicker">La carrera de <span class="mes"></span></p>
                     <p class="lead-h"></p>
                     <button type="button" class="ir" data-ver>
@@ -76,7 +85,9 @@ export const plantilla = (base: string, piel: Piel): string => {
                         Ver la carrera
                     </button>
                 </div>
-                ${p10 ? `<img class="emb" src="${base}/honor_emblema.webp" alt="" width="945" height="856">` : `<img class="emb joya" src="${base}/kit-joya.webp" alt="" width="1000" height="1000">`}
+                ${p9 ? `<img class="emb joya" src="${base}/kit-joya.webp" alt="" width="1000" height="1000">`
+                    : p11 ? `<img class="emb" src="${base}/honor_emblema.webp" alt="" width="731" height="533">`
+                    : `<img class="emb" src="${base}/honor_emblema.webp" alt="" width="945" height="856">`}
             </header>
             <div class="escenario">
                 <aside class="lado">
@@ -218,8 +229,8 @@ export const plantilla = (base: string, piel: Piel): string => {
                 <div class="ovalo-f"></div>
                 <figcaption><p class="mensaje-d" hidden></p><b class="dire-nombre"></b><span class="dire-nivel"></span></figcaption>
             </figure>
-            <img src="${base}/honor_mk.webp" alt="Mary Kay" width="420" height="68">
-            <p>Cada orden movió la carrera. <b>Octubre ya empezó.</b></p>
+            ${p11 ? `<img src="${base}/honor_mk.webp" alt="Mary Kay" width="247" height="37">` : `<img src="${base}/honor_mk.webp" alt="Mary Kay" width="420" height="68">`}
+            <p>Cada orden movió la carrera. <b><span class="mes-curso"></span> ya empezó.</b></p>
             <button type="button" class="chico" data-otra>Ver la carrera otra vez</button>
         </section>
     </main>
