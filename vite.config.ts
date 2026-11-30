@@ -22,4 +22,13 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    rollupOptions: {
+      // La web y, aparte y ligero, el visor del boletín interactivo que abre la app del teléfono (src/visor/visor.ts)
+      input: {
+        main: path.resolve(__dirname, 'index.html'),
+        visor: path.resolve(__dirname, 'boletin-visor.html'),
+      },
+    },
+  },
 })

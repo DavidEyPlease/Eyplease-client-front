@@ -8,19 +8,13 @@ import HttpService from '@/services/http'
 import { BoletinDinamicoDatos, crearBoletinDinamico } from '@/pages/NewsletterInteractive/dinamico/motor'
 import { nombreMes, precargar } from '@/pages/NewsletterInteractive/meses'
 import BarraDelTelefono from '@/pages/NewsletterInteractive/BarraDelTelefono'
+import { PIEZAS, Piel, esPiel, fondoDe } from '@/pages/NewsletterInteractive/pieles'
 import PantallaDeCarga from '@/pages/NewsletterInteractive/PantallaDeCarga'
 import useSeccionesDelMotor from '@/pages/NewsletterInteractive/useSeccionesDelMotor'
 import { useAvanceDeCarga } from '@/pages/NewsletterInteractive/useAvanceDeCarga'
 
-type BoletinPublico = BoletinDinamicoDatos & { piel: 'p9' | 'p10' | 'p11', year_month: string }
+type BoletinPublico = BoletinDinamicoDatos & { piel: Piel, year_month: string }
 type Persona = { foto?: string | null, fotoOriginal?: string | null }
-
-/** Lo primero que se ve: las piezas de la portada y del Cuadro de Honor (como en la página de la Directora). */
-const PIEZAS: Record<'p9' | 'p10' | 'p11', string[]> = {
-    p9: ['kit-titulo', 'kit-honor', 'kit-joya', 'kit-marco', 'kit-silueta'],
-    p10: ['portada_titulo', 'portada_filete', 'honor_linea1', 'honor_linea2', 'honor_emblema'],
-    p11: ['portada_titulo', 'honor_titulo', 'honor_emblema', 'adorno_cortina', 'adorno_copos'],
-}
 
 /** Sólo para ver: sin «Cerrar» (no hay a dónde volver) ni Ajustes (Tempraneras y el mensaje los decide la Directora). */
 const ESTILO_PUBLICO = '[data-volver],[data-ajustes],#ajustes{display:none !important}'
@@ -51,13 +45,13 @@ const BoletinPublicoPage = () => {
         return () => meta.remove()
     }, [])
 
-    const piel = datos?.piel === 'p9' || datos?.piel === 'p11' ? datos.piel : 'p10'
+    const piel: Piel = esPiel(datos?.piel) ? datos.piel : 'p10'
     const [imagenes, setImagenes] = useState(false)
     useEffect(() => {
         if (!datos) return
         let vigente = true
         const dir = (datos.directora ?? {}) as Persona
-        const fondo = piel === 'p9' ? [window.matchMedia('(max-width: 767px)').matches ? 'kit-fondo-v' : 'kit-fondo-h'] : []
+        const fondo = fondoDe(piel, window.matchMedia('(max-width: 767px)').matches)
         const urls = [...PIEZAS[piel], ...fondo].map(f => `/boletin/${piel}/${f}.webp`).concat(dir.foto || dir.fotoOriginal || '').filter(Boolean)
         precargar(urls).then(() => { if (vigente) setImagenes(true) })
         return () => { vigente = false }

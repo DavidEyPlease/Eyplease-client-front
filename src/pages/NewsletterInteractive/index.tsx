@@ -13,22 +13,13 @@ import { BoletinDinamicoDatos, crearBoletinDinamico } from './dinamico/motor'
 import { esMes, etiquetaMes as monthLabel, precargar, ultimosMeses as lastMonths } from './meses'
 import PantallaDeCarga from './PantallaDeCarga'
 import CompartirLiga from './CompartirLiga'
+import { PIEZAS, esPiel, fondoDe, pielDelMes } from './pieles'
 import { useAvanceDeCarga } from './useAvanceDeCarga'
 import useSeccionesDelMotor from './useSeccionesDelMotor'
 
 type Ajustes = NonNullable<BoletinDinamicoDatos['ajustes']>
 type Persona = { foto?: string | null, fotoOriginal?: string | null }
 
-/** Lo primero que se ve: las piezas de la portada y del Cuadro de Honor y la foto de la Directora. */
-const PIEZAS: Record<'p9' | 'p10' | 'p11', string[]> = {
-    p9: ['kit-titulo', 'kit-honor', 'kit-joya', 'kit-marco', 'kit-silueta'],
-    p10: ['portada_titulo', 'portada_filete', 'honor_linea1', 'honor_linea2', 'honor_emblema'],
-    p11: ['portada_titulo', 'honor_titulo', 'honor_emblema', 'adorno_cortina', 'adorno_copos'],
-}
-
-/** La piel es la plantilla del mes: la 9 («CELEBRA») hasta septiembre; la 10 («Papel en relieve») sale en
- *  noviembre, con el boletín de octubre; la 11 («Navideña», Blanco Perla) en diciembre, con el de noviembre. */
-const pielDelMes = (yearMonth: string): 'p9' | 'p10' | 'p11' => (yearMonth >= '2026-11' ? 'p11' : yearMonth >= '2026-10' ? 'p10' : 'p9')
 
 /**
  * El boletín dinámico de la Directora: el cierre del mes contado cómo pasó, para presentarlo en su junta.
@@ -71,7 +62,7 @@ const NewsletterInteractivePage = () => {
 
     /* la piel la elige la plantilla desde la que se abrió (`?piel=`), o la del mes */
     const pielPedida = params.get('piel')
-    const piel = !ejemplo && (pielPedida === 'p9' || pielPedida === 'p10' || pielPedida === 'p11') ? pielPedida : pielDelMes(yearMonth)
+    const piel = !ejemplo && esPiel(pielPedida) ? pielPedida : pielDelMes(yearMonth)
     /* lo que se está armando: el mes, o el ejemplo */
     const clave = ejemplo ? 'ejemplo' : yearMonth
     const [imagenes, setImagenes] = useState<string | null>(null)
@@ -80,7 +71,7 @@ const NewsletterInteractivePage = () => {
         let vigente = true
         const dir = (datos.directora ?? {}) as Persona
         // la 9 trae además su fondo de satín: el de pantalla o el de teléfono
-        const fondo = piel === 'p9' ? [window.matchMedia('(max-width: 767px)').matches ? 'kit-fondo-v' : 'kit-fondo-h'] : []
+        const fondo = fondoDe(piel, window.matchMedia('(max-width: 767px)').matches)
         const urls = [...PIEZAS[piel], ...fondo].map(f => `/boletin/${piel}/${f}.webp`).concat(dir.foto || dir.fotoOriginal || '').filter(Boolean)
         precargar(urls).then(() => { if (vigente) setImagenes(clave) })
         return () => { vigente = false }

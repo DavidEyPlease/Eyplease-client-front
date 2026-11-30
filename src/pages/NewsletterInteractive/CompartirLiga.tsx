@@ -24,7 +24,7 @@ const fecha = (iso: string) => new Date(iso).toLocaleDateString('es-MX', { day: 
  */
 interface Props {
     yearMonth: string
-    piel: 'p9' | 'p10' | 'p11'
+    piel: import('./pieles').Piel
     mes: string
     oculto: boolean
     /** Cada vez que cambia (y no es 0) se abre el panel: lo pide «Compartir» de la barra del teléfono */
