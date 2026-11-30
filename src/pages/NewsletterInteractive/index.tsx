@@ -13,7 +13,7 @@ import { BoletinDinamicoDatos, crearBoletinDinamico } from './dinamico/motor'
 import { esMes, etiquetaMes as monthLabel, precargar, ultimosMeses as lastMonths } from './meses'
 import PantallaDeCarga from './PantallaDeCarga'
 import CompartirLiga from './CompartirLiga'
-import { PIEZAS, esPiel, fondoDe, pielDelMes } from './pieles'
+import { PIEZAS, TONO, esPiel, fondoDe, pielDelMes } from './pieles'
 import { useAvanceDeCarga } from './useAvanceDeCarga'
 import useSeccionesDelMotor from './useSeccionesDelMotor'
 
@@ -162,7 +162,7 @@ const NewsletterInteractivePage = () => {
                 <CompartirLiga yearMonth={yearMonth} piel={piel} mes={typeof datos.mes === 'string' && datos.mes ? datos.mes.toLowerCase() : monthLabel(yearMonth).split(' ')[0].toLowerCase()} oculto={enJunta} pedido={pedirCompartir} />
             )}
             {!!datos && mostrar && !aviso && !enJunta && barra.secciones.length > 0 && (
-                <BarraDelTelefono tono={piel === 'p11' ? 'claro' : 'oscuro'} secciones={barra.secciones} actual={barra.actual} avance={barra.avance}
+                <BarraDelTelefono tono={TONO[piel]} secciones={barra.secciones} actual={barra.actual} avance={barra.avance}
                     indiceAbierto={indiceAbierto} onIndice={setIndiceAbierto} onIr={barra.irA} onPresentar={barra.presentar}
                     onCompartir={!ejemplo && abierto ? () => setPedirCompartir(n => n + 1) : undefined} />
             )}

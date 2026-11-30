@@ -8,7 +8,7 @@ import HttpService from '@/services/http'
 import { BoletinDinamicoDatos, crearBoletinDinamico } from '@/pages/NewsletterInteractive/dinamico/motor'
 import { nombreMes, precargar } from '@/pages/NewsletterInteractive/meses'
 import BarraDelTelefono from '@/pages/NewsletterInteractive/BarraDelTelefono'
-import { PIEZAS, Piel, esPiel, fondoDe } from '@/pages/NewsletterInteractive/pieles'
+import { PIEZAS, Piel, TONO, esPiel, fondoDe } from '@/pages/NewsletterInteractive/pieles'
 import PantallaDeCarga from '@/pages/NewsletterInteractive/PantallaDeCarga'
 import useSeccionesDelMotor from '@/pages/NewsletterInteractive/useSeccionesDelMotor'
 import { useAvanceDeCarga } from '@/pages/NewsletterInteractive/useAvanceDeCarga'
@@ -97,7 +97,7 @@ const BoletinPublicoPage = () => {
             )}
             <div ref={hostRef} />
             {!!datos && mostrar && !aviso && !enJunta && barra.secciones.length > 0 && (
-                <BarraDelTelefono tono={piel === 'p11' ? 'claro' : 'oscuro'} secciones={barra.secciones} actual={barra.actual} avance={barra.avance}
+                <BarraDelTelefono tono={TONO[piel]} secciones={barra.secciones} actual={barra.actual} avance={barra.avance}
                     indiceAbierto={indiceAbierto} onIndice={setIndiceAbierto} onIr={barra.irA} onPresentar={barra.presentar} />
             )}
         </div>
