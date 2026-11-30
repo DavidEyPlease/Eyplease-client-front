@@ -7,14 +7,14 @@
  * sube a la web.
  *
  * Esta página no lee nada por su cuenta ni guarda nada: la app hace las llamadas con su sesión y le contesta. Mensajes:
- *  - visor → app: `listo` (ya puede recibir), `pintado` {piel}, `estado` {sections, current, progress, enJunta,
+ *  - visor → app: `listo` (ya puede recibir), `pintado` {piel, tono}, `estado` {sections, current, progress, enJunta,
  *    ajustesAbiertos}, `cambiarMes` {valor}, `volver`, `guardar` {id, cambios} (ajustes o mensaje de cierre).
  *  - app → visor: `datos` {datos, yearMonth, ejemplo, meses, areaSegura}, `respuesta` {id, ok, ajustes}, y los botones de
  *    la app: `irA` {key}, `presentar`, `salirDeJunta`, `ajustes`.
  */
 import { BoletinDinamico, BoletinDinamicoDatos, crearBoletinDinamico } from '@/pages/NewsletterInteractive/dinamico/motor'
 import { precargar } from '@/pages/NewsletterInteractive/meses'
-import { MES_DEL_EJEMPLO, PIEZAS, Piel, fondoDe, pielDelMes } from '@/pages/NewsletterInteractive/pieles'
+import { MES_DEL_EJEMPLO, PIEZAS, Piel, TONO, fondoDe, pielDelMes } from '@/pages/NewsletterInteractive/pieles'
 
 /** Cómo se llama cada sección en el índice de la app (las que no estén aquí usan su título) */
 const NOMBRES: Record<string, string> = {
@@ -45,7 +45,8 @@ const ESTILO_APP = [
     '.volver{width:auto;display:inline-flex;align-items:center;gap:6px;padding:0 13px 0 10px;font-size:13px;font-weight:700;color:inherit}',
     ".volver::after{content:'Cerrar'}",
     '@media (max-width:480px){.marca{display:none}}',
-    '.pagina{padding-bottom:calc(92px + var(--area-abajo, 0px))}',
+    // (en `main`, como la barra del teléfono de la web: si las dos lo ponen, gana éste y no se suma dos veces)
+    'main{padding-bottom:calc(96px + var(--area-abajo, 0px))}',
     '.hud-junta{bottom:calc(16px + var(--area-abajo, 0px))}',
     '.pagina.junta .barra{transform:translate(-50%,calc(-100% - 24px - var(--area-arriba, 0px)))}',
 ].join('')
@@ -159,7 +160,7 @@ const pintar = async ({ datos, yearMonth, ejemplo, meses, areaSegura }: DatosDeL
     const botonAjustes = raiz()?.querySelector('[data-ajustes]')
     if (botonAjustes) vigilante.observe(botonAjustes, { attributes: true, attributeFilter: ['aria-expanded'] })
 
-    avisar({ tipo: 'pintado', piel })
+    avisar({ tipo: 'pintado', piel, tono: TONO[piel] })
     reportar()
 }
 

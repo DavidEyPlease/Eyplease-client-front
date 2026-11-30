@@ -5,7 +5,7 @@
  * de la app. David, 30-nov: «quiero no tener que estar subiendo versiones para un tema de boletín».
  *
  * Para agregar una piel: su clave en `Piel`, sus piezas de arranque en `PIEZAS` (lo primero que se ve, para precargar),
- * su mes en `pielDelMes`, y su estructura y estilo en `dinamico/plantilla.ts` y `dinamico/estilo.css`.
+ * su mes en `pielDelMes`, si es clara u oscura en `TONO`, y su estructura y estilo en `dinamico/plantilla.ts` y `dinamico/estilo.css`.
  */
 import type { Piel } from './dinamico/plantilla'
 
@@ -26,6 +26,9 @@ export const PIEZAS: Record<Piel, string[]> = {
 /** La piel es la plantilla del mes de los datos: la 9 («CELEBRA») hasta septiembre; la 10 («Papel en relieve») sale en
  *  noviembre, con el boletín de octubre; la 11 («Navideña», Blanco Perla) en diciembre, con el de noviembre. */
 export const pielDelMes = (yearMonth: string): Piel => (yearMonth >= '2026-11' ? 'p11' : yearMonth >= '2026-10' ? 'p10' : 'p9')
+
+/** Si la piel es clara u oscura: la app pinta su barra de abajo (Secciones, Presentar, Compartir) a juego. */
+export const TONO: Record<Piel, 'claro' | 'oscuro'> = { p9: 'oscuro', p10: 'oscuro', p11: 'claro' }
 
 export const esPiel = (valor: unknown): valor is Piel => typeof valor === 'string' && (PIELES as string[]).includes(valor)
 
