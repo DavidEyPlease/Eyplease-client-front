@@ -8,13 +8,17 @@
    De dos en dos, cada tarjeta nunca más ancha que la de siempre; los títulos y separadores ocupan la fila entera. */
 .hoy-page { --hoy-ancho: var(--hoy-col); }
 .hoy-page[data-columnas="2"] .hoy-feed { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-/* De dos en dos (sólo en ancho): el saludo se va adentro, junto a la estrategia y Novedades, así que la página es sólo
-   «seguimiento | contenido». Arriba, columnas que el navegador equilibra: ninguna tarjeta se estira ni se parte. */
+/* De dos en dos (sólo en ancho): el saludo se va adentro, así que la página es sólo «seguimiento | contenido».
+   Arriba, una cuadrícula de dos: renglón 1 el saludo y la estrategia (misma altura); los avisos y Novedades a todo lo
+   ancho. Sin estrategia, Novedades sube al hueco junto al saludo (`dense`). Lo que no se pinta (`:empty`) no ocupa lugar. */
 .hoy-page[data-columnas="2"] { grid-template-areas: 'rail body'; grid-template-rows: auto; }
-.hoy-arriba { columns: 2; column-gap: 16px; }
-/* El margen de la última de cada columna lo corta el navegador: entre ésta y «Mi unidad» queda el espacio normal (16) */
-.hoy-arriba > * { break-inside: avoid; margin-bottom: 16px; }
-.hoy-arriba > .hoy-titulo-llano { column-span: all; }
+.hoy-arriba { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 16px; }
+.hoy-arriba > :empty { display: none; }
+.hoy-arriba > header:not(.hoy-titulo-llano) { display: grid; }
+.hoy-arriba > .hoy-titulo-llano { align-self: start; }
+.hoy-arriba > .hoy-arriba-ancho { grid-column: 1 / -1; }
+.hoy-arriba > .hoy-arriba-novedades { align-self: start; }
+.hoy-arriba.con-estrategia > .hoy-arriba-novedades { grid-column: 1 / -1; }
 
 /* La columna fija se desplaza sola cuando no cabe; la barra, fina y sólo al pasar por encima */
 .hoy-rail { scrollbar-width: thin; scrollbar-color: transparent transparent; }

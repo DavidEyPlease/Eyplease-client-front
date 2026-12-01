@@ -100,12 +100,16 @@ const HoyPage = () => {
 
             <div className="mx-auto grid w-full max-w-(--hoy-ancho) grid-cols-1 gap-4 [grid-area:body]">
                 {columnas === 2 ? (
-                    /* De dos en dos: cada tarjeta con su ancho de siempre, acomodadas lado a lado (el navegador
-                       las reparte para que las dos columnas queden parejas). El saludo sin portada es un título:
-                       va de lado a lado, encima. */
-                    <div className="hoy-arriba">
+                    /* De dos en dos (David: «que el enfócate esté al lado del hola Mariana, y así novedades cubre una
+                       línea completa abajo de los dos y arriba de Mi unidad»). Cada tarjeta con su ancho de siempre:
+                       renglón 1, el saludo y la estrategia; los avisos y Novedades, cada uno a todo lo ancho.
+                       Sin estrategia, Novedades sube al lado del saludo para no dejar ese hueco. */
+                    <div className={cn('hoy-arriba', strategy.show && 'con-estrategia')}>
                         <header className={cn('hoy-rise', !conPortada && 'hoy-titulo-llano')}>{saludo}</header>
-                        {arriba}
+                        {strategy.show && <StrategyHoyCard locked={strategy.locked} />}
+                        <div className="hoy-arriba-ancho"><HomeOverdueBanner /></div>
+                        <div className="hoy-arriba-ancho"><BirthdayBanner /></div>
+                        <div className="hoy-arriba-novedades"><NovedadesStories index={1} /></div>
                     </div>
                 ) : arriba}
 
