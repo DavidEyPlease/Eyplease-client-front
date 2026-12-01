@@ -1,0 +1,38 @@
+/* La plantilla del mes en la página Boletín (PlantillaDelMes.tsx). Lo que Tailwind no da cómodo. */
+
+.pdm-tag { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: .03em; white-space: nowrap; }
+.pdm-btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 13px; font-size: 13.5px; font-weight: 800; cursor: pointer; transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), background .2s; }
+.pdm-btn:hover:not(:disabled) { transform: translateY(-1px); }
+.pdm-btn-blanco { background: #fff; color: #4E31C0; box-shadow: 0 14px 34px -14px rgba(0, 0, 0, .6); }
+.pdm-btn-borde-claro { color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); }
+.pdm-btn-borde-claro:hover:not(:disabled) { background: rgba(255, 255, 255, .1); }
+.pdm-degradado { background: linear-gradient(135deg, #4E31C0 0%, #6C47FF 48%, #2CD4D9 120%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dark .pdm-degradado { background-image: linear-gradient(135deg, #A894FF 0%, #8C78FF 40%, #2CD4D9 110%); }
+
+/* A · las opciones grandes */
+.pdm-opcion { background: var(--card); border-color: var(--border); }
+.pdm-opcion:not(:disabled):not(.cursor-default):hover { border-color: rgba(108, 71, 255, .45); transform: translateY(-1px); box-shadow: 0 14px 34px -22px rgba(27, 20, 80, .55); }
+.pdm-opcion-estrella { border-color: rgba(108, 71, 255, .35); background: linear-gradient(135deg, rgba(108, 71, 255, .1), rgba(44, 212, 217, .08)); }
+.pdm-icono { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 13px; color: #6C47FF; background: linear-gradient(135deg, rgba(108, 71, 255, .14), rgba(44, 212, 217, .14)); }
+.dark .pdm-icono { color: #BBAAFF; }
+.pdm-icono-estrella { color: #fff; background: linear-gradient(135deg, #4E31C0 0%, #6C47FF 48%, #2CD4D9 120%); box-shadow: 0 10px 24px -10px rgba(108, 71, 255, .9); }
+
+/* B · las tarjetas con su vista */
+.pdm-tarjeta { display: flex; flex-direction: column; justify-content: space-between; transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); }
+.pdm-tarjeta:hover { transform: translateY(-2px); }
+.pdm-vivo { background: #0d0c1d; box-shadow: inset 0 0 0 1px rgba(26, 24, 48, .08); }
+.pdm-mesa { background: radial-gradient(120% 90% at 50% 0%, rgba(108, 71, 255, .14), transparent 60%), rgba(26, 24, 48, .045); }
+.dark .pdm-mesa { background: radial-gradient(120% 90% at 50% 0%, rgba(108, 71, 255, .22), transparent 60%), rgba(255, 255, 255, .04); }
+.pdm-hoja { aspect-ratio: 210 / 297; width: auto; border-radius: 4px; box-shadow: 0 18px 30px -16px rgba(20, 14, 60, .6), 0 0 0 1px rgba(0, 0, 0, .05); rotate: -2deg; }
+.pdm-diapo { border-radius: 6px; box-shadow: 0 16px 28px -16px rgba(20, 14, 60, .6); }
+.pdm-diapo-mini { border-radius: 3px; box-shadow: 0 4px 10px -6px rgba(20, 14, 60, .6); }
+
+/* C · el escaparate */
+.pdm-escaparate { background: #160c33; box-shadow: 0 30px 70px -36px rgba(27, 20, 80, .9); }
+.pdm-fondo { filter: blur(28px) saturate(1.2); transform: scale(1.25); opacity: 0; transition: opacity .8s ease; }
+.pdm-fondo.is-on { opacity: .9; }
+.pdm-velo { background: linear-gradient(100deg, rgba(14, 8, 36, .88) 0%, rgba(14, 8, 36, .62) 48%, rgba(14, 8, 36, .25) 100%); }
+.pdm-titulo { font-size: clamp(40px, 5vw, 64px); line-height: .98; font-weight: 800; letter-spacing: -.035em; text-shadow: 0 10px 40px rgba(0, 0, 0, .35); }
+.pdm-laptop-pantalla { padding: 10px 10px 12px; border-radius: 16px 16px 6px 6px; background: #17151f; box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 30px 60px -30px rgba(0, 0, 0, .9); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.pdm-laptop:hover .pdm-laptop-pantalla { transform: translateY(-3px); }
+.pdm-laptop-base { height: 14px; margin: 0 -3%; border-radius: 0 0 14px 14px; background: linear-gradient(#c9c6d4, #8d8a99); box-shadow: 0 14px 24px -12px rgba(0, 0, 0, .7); }

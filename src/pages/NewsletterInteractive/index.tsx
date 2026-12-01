@@ -62,7 +62,8 @@ const NewsletterInteractivePage = () => {
 
     /* la piel la elige la plantilla desde la que se abrió (`?piel=`), o la del mes */
     const pielPedida = params.get('piel')
-    const piel = !ejemplo && esPiel(pielPedida) ? pielPedida : pielDelMes(yearMonth)
+    /* El ejemplo también va con la piel de la plantilla desde la que se abrió (la del mes), no siempre con la de septiembre */
+    const piel = esPiel(pielPedida) ? pielPedida : pielDelMes(yearMonth)
     /* lo que se está armando: el mes, o el ejemplo */
     const clave = ejemplo ? 'ejemplo' : yearMonth
     const [imagenes, setImagenes] = useState<string | null>(null)

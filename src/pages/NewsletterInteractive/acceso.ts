@@ -13,6 +13,7 @@ const PLANES = ['elite', 'national']
 const CUENTAS_DE_PRUEBA = null as string[] | null
 
 export { MES_DEL_EJEMPLO } from './pieles'
+import { esPiel, type Piel } from './pieles'
 
 /** Y su empresa tiene boletín CON reportes de InTouch (utils/company): a otra empresa no se le ofrece el de Mary Kay ni con
     candado. Zermat tiene boletín desde el 28-nov-2026, pero el suyo sale de su portal y no tiene versión interactiva. */
@@ -29,10 +30,12 @@ export const puedeVerBoletinDinamico = (user?: IUser | null): boolean => planCon
 /** A las de los demás planes se les enseña con candado y con la unidad de ejemplo, para que sepan que existe. */
 export const ofrecerBoletinDinamico = (user?: IUser | null): boolean => !!user && !planConBoletinDinamico(user) && lanzado(user)
 
-/** La plantilla que trae versión interactiva (su piel en public/boletin/<piel>): la 9, la 10 y la 11. Se reconoce por el nombre. */
-export const pielDePlantilla = (nombre?: string | null): 'p9' | 'p10' | 'p11' | null => {
+/** La plantilla que trae versión interactiva: su número dice su piel («Plantilla 11 - Navideña» → p11) y vale si esa piel
+    existe (`PIELES`, con sus piezas en public/boletin/<piel>). Una plantilla nueva con piel llega sola a la página Boletín. */
+export const pielDePlantilla = (nombre?: string | null): Piel | null => {
     const numero = nombre?.match(/\b(\d+)\b/)?.[1]
-    return numero === '9' ? 'p9' : numero === '10' ? 'p10' : numero === '11' ? 'p11' : null
+    const piel = numero ? `p${numero}` : null
+    return esPiel(piel) ? piel : null
 }
 
 /** «Lo quiero en mi unidad»: directo a subir al Plan Elite (paga con tarjeta y se le abre en ese momento). */

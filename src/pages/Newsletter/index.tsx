@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowRightIcon, CheckIcon, DownloadIcon, ExternalLinkIcon, EyeIcon, EyeOffIcon, FileTextIcon, LockIcon, MonitorPlayIcon, PresentationIcon, SlidersHorizontalIcon } from 'lucide-react'
+import { ArrowRightIcon, CheckIcon, EyeIcon, EyeOffIcon, SlidersHorizontalIcon } from 'lucide-react'
 
 import ContentPreferencesSheet from '@/components/reportPreferences/ContentPreferencesSheet'
 import { hiddenSummaryLabel } from '@/components/reportPreferences/utils'
@@ -16,8 +16,8 @@ import { useNewsletterWizard } from '@/pages/Dashboard/components/Newsletter/use
 import { NEWSLETTER_TYPE_META, ReportFileType } from '@/pages/Dashboard/components/Newsletter/wizardSteps'
 import RingMeter from '@/pages/Hoy/components/RingMeter'
 import '@/pages/Hoy/hoy.css'
-import InteractiveFeature from '@/pages/Newsletter/InteractiveFeature'
-import { LIGA_LO_QUIERO, ofrecerBoletinDinamico, pielDePlantilla, puedeVerBoletinDinamico, puedeVerBoletinNacional } from '@/pages/NewsletterInteractive/acceso'
+import PlantillaDelMes, { Interactivo, Variante } from '@/pages/Newsletter/PlantillaDelMes'
+import { ofrecerBoletinDinamico, pielDePlantilla, puedeVerBoletinDinamico, puedeVerBoletinNacional } from '@/pages/NewsletterInteractive/acceso'
 import { NEWSLETTER_TAG } from '@/pages/Reports/lib'
 import useReportsStatus from '@/pages/Reports/useReportsStatus'
 import useAuthStore from '@/store/auth'
@@ -25,15 +25,10 @@ import { useCompany } from '@/utils/company'
 import { reportMonthLabel } from '@/utils/dates'
 
 const CARD = 'shell-glass hoy-rise rounded-[22px] p-[18px]'
-const TAG = 'inline-flex h-[22px] items-center gap-1.5 rounded-full px-2.5 text-[10.5px] font-bold tracking-wide whitespace-nowrap'
 const SEGMENT = 'inline-flex rounded-xl bg-foreground/5 p-[3px]'
 const SEGMENT_ITEM = 'flex h-8 cursor-pointer items-center gap-1.5 rounded-[9px] px-3 text-[12px] font-bold transition-colors'
 const rise = (index: number) => ({ '--i': index } as React.CSSProperties)
 
-const FORMATS: Array<{ value: ReportFileType, label: string, icon: typeof FileTextIcon }> = [
-    { value: 'pdf', label: 'PDF', icon: FileTextIcon },
-    { value: 'pptx', label: 'PowerPoint', icon: PresentationIcon },
-]
 
 /**
  * El boletín con el lenguaje del rediseño. Es EL MISMO generador (`useNewsletterWizard`: mismas
@@ -46,10 +41,12 @@ const NewsletterStudio = () => {
     // «Personalizar contenido» es de las secciones de Mary Kay (sus reportes de InTouch); Zermat elige las suyas aquí.
     const conPreferencias = useCompany().can('portal')
     const canUploadReports = useAuthStore(state => state.permissions.includes(PermissionKeys.REPORTS_UPLOAD))
-    const [submitted, setSubmitted] = useState(false)
+    /* PDF y PowerPoint en un clic: se elige el formato y, ya puesto, se genera */
+    const [generando, setGenerando] = useState<ReportFileType | null>(null)
+    const [listo, setListo] = useState<ReportFileType | null>(null)
+    /* Cómo se presenta la plantilla del mes: SÓLO en el simulador se puede cambiar (…&pdm=a|b|c), para que David elija */
+    const variante: Variante = (import.meta.env.DEV ? (sessionStorage.getItem('boletin:propuesta') as Variante | null) : null) ?? 'a'
     const [sheetOpen, setSheetOpen] = useState(false)
-    // tercer formato junto a PDF y PowerPoint: la versión interactiva de la plantilla (no se genera: se abre)
-    const [interactivo, setInteractivo] = useState(false)
 
     const { type, newsletters, templates, templateId, setType, setTemplateId } = wizard
 
@@ -84,15 +81,31 @@ const NewsletterStudio = () => {
     const conInteractivo = conNacional || (type === NewsletterTypes.UNITY && (puedeVerBoletinDinamico(user) || ofrecerBoletinDinamico(user)))
     const interactivoBloqueado = !conNacional && !puedeVerBoletinDinamico(user)
     const piel = conNacional ? 'p9' : pielDePlantilla(selected?.name)
-    const conVersion = templates.find(template => pielDePlantilla(template.name) === 'p9')
-    const verInteractivo = conInteractivo && interactivo
-    useEffect(() => { if (!conInteractivo) setInteractivo(false) }, [conInteractivo])
+    /* La más nueva que sí tiene interactivo, para ofrecerla si la elegida no lo tiene */
+    const conVersion = ordered.find(template => !!pielDePlantilla(template.name))
 
-    const onGenerate = () => {
+    const onGenerar = (formato: ReportFileType) => {
         if (!canGenerate) return
-        wizard.generate()
-        setSubmitted(true)
+        setListo(null)
+        wizard.setFormat(formato)
+        setGenerando(formato)
     }
+    useEffect(() => {
+        if (!generando || wizard.format !== generando) return
+        wizard.generate()
+        setListo(generando)
+        setGenerando(null)
+    }, [generando, wizard.format, wizard.generate]) // eslint-disable-line react-hooks/exhaustive-deps
+
+    /* El interactivo de la plantilla del mes: su piel (o el del Área), con candado si el plan no lo trae */
+    const datosInteractivo: Interactivo | null = conInteractivo ? {
+        conPiel: conNacional || !!piel,
+        bloqueado: interactivoBloqueado,
+        nacional: conNacional,
+        href: conNacional ? APP_ROUTES.HOME.NEWSLETTER_NATIONAL : `${APP_ROUTES.HOME.NEWSLETTER_INTERACTIVE}?${interactivoBloqueado ? 'ejemplo=1&' : ''}piel=${piel ?? ''}`,
+        otra: conVersion && conVersion.id !== selected?.id ? conVersion : null,
+        onUsarOtra: () => conVersion && setTemplateId(conVersion.id),
+    } : null
 
     return (
         <div className="grid grid-cols-1 gap-4">
@@ -100,7 +113,7 @@ const NewsletterStudio = () => {
                 <div>
                     <p className="text-[10.5px] font-extrabold tracking-[.14em] text-[#6C47FF] uppercase dark:text-[#A894FF]">Boletín · {reportMonthLabel()}</p>
                     <h1 className="hoy-title mt-1 text-[28px] leading-[1.1] font-extrabold tracking-tight">Tu boletín, <em>en un clic</em></h1>
-                    <p className="mt-1.5 max-w-[62ch] text-[13.5px] text-muted-foreground">Ya viene elegido: tu plantilla, todas tus secciones y PDF. Cambia lo que quieras y genera; se arma en segundo plano y te avisa cuando está listo.</p>
+                    <p className="mt-1.5 max-w-[62ch] text-[13.5px] text-muted-foreground">Ya viene lista la plantilla del mes con todas tus secciones. Ábrela interactiva o genera tu PDF o PowerPoint: se arma en segundo plano y te avisa cuando está listo.</p>
                 </div>
 
                 {newsletters.length > 1 && (
@@ -112,7 +125,7 @@ const NewsletterStudio = () => {
                                     key={newsletter.code}
                                     type="button"
                                     title={NEWSLETTER_TYPE_META[newsletter.code]?.description}
-                                    onClick={() => { setType(newsletter.code); setSubmitted(false) }}
+                                    onClick={() => { setType(newsletter.code); setListo(null) }}
                                     className={cn(SEGMENT_ITEM, type === newsletter.code ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}
                                 >
                                     {Icon && <Icon className="size-3.5" />} {NEWSLETTER_TAG[newsletter.code] ?? newsletter.name}
@@ -124,6 +137,30 @@ const NewsletterStudio = () => {
             </header>
 
             <AnnualReport />
+
+            {/* La plantilla del mes, protagonista, con sus tres salidas (antes: el anuncio «Boletín interactivo» y la tarjeta
+                «Tu boletín» con el interactivo de tercera opción). Sale de lo que manda el servidor: llega sola cada mes. */}
+            {selected ? (
+                <PlantillaDelMes
+                    variante={variante}
+                    template={selected}
+                    esLaNueva={selected.id === newest?.id}
+                    esLaSuya={selected.id === user?.template_id}
+                    detalle={`${wizard.selectedNewsletterName} de ${reportMonthLabel().toLowerCase().replace(/\s+\d{4}$/, '')} · ${wizard.sections.length} ${wizard.sections.length === 1 ? 'sección' : 'secciones'}`}
+                    interactivo={type === NewsletterTypes.UNITY || conNacional ? datosInteractivo : null}
+                    puedeGenerar={canGenerate}
+                    generando={generando}
+                    listo={listo}
+                    onGenerar={onGenerar}
+                    onOtro={() => setListo(null)}
+                    onVistaPrevia={() => wizard.setPreviewTemplateId(selected.id)}
+                />
+            ) : (
+                <div className="grid gap-5 md:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
+                    <span className="hoy-skel aspect-4/3 rounded-[18px]" />
+                    <span className="grid content-center gap-2.5"><span className="hoy-skel h-6 w-48 rounded-full" /><span className="hoy-skel h-3.5 w-64 rounded-full" /><span className="hoy-skel mt-2 h-11 w-44 rounded-[13px]" /></span>
+                </div>
+            )}
 
             {reports.total > 0 && (
                 <section className={cn(CARD, 'flex flex-wrap items-center gap-4')} style={rise(1)}>
@@ -146,103 +183,6 @@ const NewsletterStudio = () => {
                 </section>
             )}
 
-            {/* El interactivo va aparte: es otra forma de entregar el boletín, no una opción de la plantilla.
-                A los planes que no lo traen se les enseña con candado y la unidad de ejemplo. */}
-            {type === NewsletterTypes.UNITY && (puedeVerBoletinDinamico(user) ? <InteractiveFeature /> : ofrecerBoletinDinamico(user) && <InteractiveFeature bloqueado />)}
-
-            {/* La plantilla elegida, en grande: es lo que se va a generar */}
-            <section className={cn(CARD, 'hoy-edge p-5')} style={rise(3)}>
-                <p className="mb-4 flex items-center gap-2 text-[10.5px] font-extrabold tracking-[.14em] text-muted-foreground uppercase">
-                    <DownloadIcon className="size-3.5" /> {conInteractivo ? 'Tu boletín · PDF, PowerPoint o interactivo' : 'Para descargar · PDF o PowerPoint'}
-                </p>
-                {selected ? (
-                    <div className="grid items-center gap-x-7 gap-y-5 md:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
-                        <button type="button" onClick={() => wizard.setPreviewTemplateId(selected.id)} className="group relative block cursor-zoom-in overflow-hidden rounded-[18px] shadow-[0_24px_60px_-24px_rgba(27,20,80,.55)]">
-                            <img key={selected.id} src={selected.picture.url} alt={selected.name} className="hoy-piece aspect-4/3 w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
-                            <span className="absolute right-3 bottom-3 flex h-7 items-center gap-1.5 rounded-full bg-black/55 px-2.5 text-[11px] font-bold text-white opacity-0 backdrop-blur-md transition-opacity group-hover:opacity-100"><EyeIcon className="size-3.5" /> Vista previa</span>
-                        </button>
-
-                        <div className="min-w-0">
-                            <div className="flex flex-wrap gap-1.5">
-                                {selected.id === newest?.id && <span className={cn(TAG, 'bg-[#E5077D]/12 text-[#E5077D]')}>La más nueva</span>}
-                                {selected.id === user?.template_id && <span className={cn(TAG, 'bg-[#6C47FF]/10 text-[#6C47FF] dark:text-[#BBAAFF]')}>Tu plantilla</span>}
-                            </div>
-                            <h2 className="mt-2 text-[24px] leading-tight font-extrabold tracking-tight">{selected.name}</h2>
-                            <p className="mt-1 text-[13px] text-muted-foreground">
-                                {wizard.selectedNewsletterName} · {wizard.sections.length} {wizard.sections.length === 1 ? 'sección' : 'secciones'} · {verInteractivo ? 'Interactivo' : wizard.format === 'pdf' ? 'PDF' : 'PowerPoint'}
-                            </p>
-
-                            {submitted ? (
-                                <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-emerald-500/12 px-4 py-3 text-[13px] text-emerald-800 dark:text-emerald-300">
-                                    <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-emerald-500/20"><CheckIcon className="size-3.5" strokeWidth={3} /></span>
-                                    <span className="min-w-0 flex-1">Se está generando. Lo ves y lo descargas en el panel de tareas, abajo a la derecha.</span>
-                                    <button type="button" onClick={() => setSubmitted(false)} className="cursor-pointer text-[12.5px] font-bold text-primary hover:underline">Generar otro</button>
-                                </div>
-                            ) : (
-                                <>
-                                    <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                                        {!verInteractivo ? (
-                                            <button type="button" disabled={!canGenerate} onClick={onGenerate} className="hoy-cta flex h-11 cursor-pointer items-center gap-2 rounded-[13px] px-5 text-[13.5px] font-bold text-white disabled:cursor-default disabled:opacity-50">
-                                                <DownloadIcon className="size-4" /> Generar boletín
-                                            </button>
-                                        ) : !piel ? (
-                                            /* esta plantilla no tiene versión interactiva: la 9 sí */
-                                            conVersion && (
-                                                <button type="button" onClick={() => setTemplateId(conVersion.id)} className="hoy-cta flex h-11 cursor-pointer items-center gap-2 rounded-[13px] px-5 text-[13.5px] font-bold text-white">
-                                                    <MonitorPlayIcon className="size-4" /> Usar la {conVersion.name}
-                                                </button>
-                                            )
-                                        ) : interactivoBloqueado ? (
-                                            <>
-                                                <Link to={`${APP_ROUTES.HOME.NEWSLETTER_INTERACTIVE}?ejemplo=1`} target="_blank" rel="noopener" className="hoy-cta flex h-11 items-center gap-2 rounded-[13px] px-5 text-[13.5px] font-bold text-white">
-                                                    <ExternalLinkIcon className="size-4" /> Ver un ejemplo
-                                                </Link>
-                                                <Link to={LIGA_LO_QUIERO} className="flex h-11 items-center gap-2 rounded-[13px] border px-4 text-[13px] font-bold transition-colors hover:bg-foreground/5">
-                                                    Subir a Elite <ArrowRightIcon className="size-4" />
-                                                </Link>
-                                            </>
-                                        ) : (
-                                            /* en su propia pestaña: la plataforma sigue abierta donde estaba */
-                                            <Link to={conNacional ? APP_ROUTES.HOME.NEWSLETTER_NATIONAL : `${APP_ROUTES.HOME.NEWSLETTER_INTERACTIVE}?piel=${piel}`} target="_blank" rel="noopener" className="hoy-cta flex h-11 items-center gap-2 rounded-[13px] px-5 text-[13.5px] font-bold text-white">
-                                                <MonitorPlayIcon className="size-4" /> Abrir boletín interactivo <ExternalLinkIcon className="size-3.5 opacity-80" />
-                                            </Link>
-                                        )}
-                                        <div className={SEGMENT}>
-                                            {FORMATS.map(({ value, label, icon: Icon }) => (
-                                                <button key={value} type="button" onClick={() => { wizard.setFormat(value); setInteractivo(false) }} className={cn(SEGMENT_ITEM, !verInteractivo && wizard.format === value ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
-                                                    <Icon className="size-3.5" /> {label}
-                                                </button>
-                                            ))}
-                                            {conInteractivo && (
-                                                <button type="button" onClick={() => setInteractivo(true)} className={cn(SEGMENT_ITEM, verInteractivo ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
-                                                    {interactivoBloqueado ? <LockIcon className="size-3.5" /> : <MonitorPlayIcon className="size-3.5" />} Interactivo
-                                                    <span className="rounded-full bg-[#E5077D] px-1.5 py-px text-[9px] leading-tight font-extrabold tracking-wide text-white uppercase">Nuevo</span>
-                                                </button>
-                                            )}
-                                        </div>
-                                    </div>
-                                    {verInteractivo && (
-                                        <p className="mt-2 text-[12px] text-muted-foreground">
-                                            {!piel ? `La ${selected.name} no tiene versión interactiva; la ${conVersion?.name ?? 'Plantilla 9'} sí.`
-                                                : interactivoBloqueado ? 'Viene en los planes Elite y Área: subes y lo abres hoy mismo.'
-                                                : conNacional ? 'El cierre de tu Área contado como pasó, para presentarlo en tu junta. Se abre en otra pestaña; no se descarga.'
-                                                : 'El cierre del mes contado como pasó, para presentarlo en tu junta. Se abre en otra pestaña; no se descarga.'}
-                                        </p>
-                                    )}
-                                </>
-                            )}
-                            {!submitted && !wizard.sections.length && !!type && <p className="mt-2 text-[12px] text-amber-700 dark:text-amber-400">Elige al menos una sección para generar.</p>}
-
-                        </div>
-                    </div>
-                ) : (
-                    <div className="grid gap-5 md:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
-                        <span className="hoy-skel aspect-4/3 rounded-[18px]" />
-                        <span className="grid content-center gap-2.5"><span className="hoy-skel h-6 w-48 rounded-full" /><span className="hoy-skel h-3.5 w-64 rounded-full" /><span className="hoy-skel mt-2 h-11 w-44 rounded-[13px]" /></span>
-                    </div>
-                )}
-            </section>
-
             <section className={CARD} style={rise(4)}>
                 <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3">
                     <h2 className="text-[15px] font-extrabold tracking-tight">Todas las plantillas</h2>
@@ -255,7 +195,7 @@ const NewsletterStudio = () => {
                             <div key={template.id} className="group relative">
                                 <button
                                     type="button"
-                                    onClick={() => { setTemplateId(template.id); setSubmitted(false) }}
+                                    onClick={() => { setTemplateId(template.id); setListo(null) }}
                                     className={cn(
                                         'block w-full cursor-pointer overflow-hidden rounded-2xl border-2 text-left transition-all duration-300',
                                         active ? 'border-[#6C47FF] shadow-[0_0_0_3px_rgba(108,71,255,.16)]' : 'border-transparent hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-20px_rgba(27,20,80,.5)]',
@@ -308,7 +248,7 @@ const NewsletterStudio = () => {
                                 <button
                                     key={section.sectionKey}
                                     type="button"
-                                    onClick={() => { wizard.toggleSection(section.sectionKey); setSubmitted(false) }}
+                                    onClick={() => { wizard.toggleSection(section.sectionKey); setListo(null) }}
                                     className={cn('inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-[12.5px] font-semibold transition-colors', on ? 'border-[#6C47FF]/35 bg-[#6C47FF]/10 text-[#6C47FF] dark:text-[#C4B5FF]' : 'bg-card/60 text-muted-foreground hover:border-[#6C47FF]/35')}
                                 >
                                     <span className={cn('grid size-[15px] place-items-center rounded-[5px] border-[1.5px] transition-colors', on ? 'border-[#6C47FF] bg-[#6C47FF] text-white' : 'border-border')}>
@@ -343,7 +283,7 @@ const NewsletterStudio = () => {
                                     <p className="truncate text-[16px] font-extrabold">{previewTemplate.name}</p>
                                     <p className="text-[12.5px] text-muted-foreground">Así se verá la portada de tu boletín</p>
                                 </div>
-                                <button type="button" onClick={() => { setTemplateId(previewTemplate.id); setSubmitted(false); wizard.setPreviewTemplateId(null) }} className="hoy-cta h-10 cursor-pointer rounded-[13px] px-5 text-[13px] font-bold text-white">
+                                <button type="button" onClick={() => { setTemplateId(previewTemplate.id); setListo(null); wizard.setPreviewTemplateId(null) }} className="hoy-cta h-10 cursor-pointer rounded-[13px] px-5 text-[13px] font-bold text-white">
                                     {previewTemplate.id === templateId ? 'Es la elegida' : 'Usar esta plantilla'}
                                 </button>
                             </div>

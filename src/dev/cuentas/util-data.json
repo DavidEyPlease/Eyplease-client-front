@@ -90,6 +90,30 @@
     "url": "https://cdn.eyplease.com.mx/public/templates/plantilla-8/cover/portada.jpg",
     "uri": "public/templates/plantilla-8/cover/portada.jpg"
    }
+  },
+  {
+   "id": "5d1c9f3e-9a0b-4c55-9c2a-0b9e1a3f0909",
+   "name": "Plantilla 9 - Celebra",
+   "picture": {
+    "url": "https://cdn.eyplease.com.mx/public/templates/plantilla-9/cover/portada.jpg",
+    "uri": "public/templates/plantilla-9/cover/portada.jpg"
+   }
+  },
+  {
+   "id": "7e4a2b18-3c6d-4f0e-8a91-1010aa10b010",
+   "name": "Plantilla 10 - Papel relieve",
+   "picture": {
+    "url": "https://cdn.eyplease.com.mx/public/templates/plantilla-10/cover/portada_papel_relieve.jpg",
+    "uri": "public/templates/plantilla-10/cover/portada_papel_relieve.jpg"
+   }
+  },
+  {
+   "id": "a359e578-8914-4d25-85d6-92fde873b574",
+   "name": "Plantilla 11 - Navideña",
+   "picture": {
+    "url": "https://cdn.eyplease.com.mx/public/templates/plantilla-11/cover/portada_blanco_perla.jpg",
+    "uri": "public/templates/plantilla-11/cover/portada_blanco_perla.jpg"
+   }
   }
  ],
  "newsletters": [
