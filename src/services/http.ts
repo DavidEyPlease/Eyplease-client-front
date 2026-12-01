@@ -86,6 +86,8 @@ class HttpService {
                     publishEvent(BROWSER_EVENTS.BILLING_RESTRICTED, { code: error.message, feature: error?.errors?.feature })
                 }
 
+                // Quien llamó puede distinguir el caso por el código (p. ej. 403 = cuenta pausada al iniciar sesión)
+                if (error && typeof error === 'object') error.status = response.status
                 throw error
             }
 

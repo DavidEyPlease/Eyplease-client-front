@@ -12,7 +12,12 @@ interface RequestState {
 
 type RequestMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 
-const useRequest = (method: RequestMethod) => {
+interface RequestConfig {
+    /** false: quien llama muestra su propio aviso de error (así no salen dos) */
+    toastErrors?: boolean;
+}
+
+const useRequest = (method: RequestMethod, { toastErrors = true }: RequestConfig = {}) => {
 
     const [state, setState] = useState<RequestState>({
         loading: false,
@@ -35,7 +40,7 @@ const useRequest = (method: RequestMethod) => {
             console.log(e.error)
             setState({ loading: false, error: e })
 
-            toast.error(e.message || e.error || 'Error')
+            if (toastErrors) toast.error(e.message || e.error || 'Error')
 
             throw e
         }
@@ -56,7 +61,7 @@ const useRequest = (method: RequestMethod) => {
         } catch (e) {
             setState({ loading: false, error: e })
 
-            toast.error(e.message || e.error || 'Error')
+            if (toastErrors) toast.error(e.message || e.error || 'Error')
 
             throw e
         }

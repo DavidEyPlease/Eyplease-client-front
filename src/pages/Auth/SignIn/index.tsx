@@ -43,7 +43,7 @@ const SignInPage = () => {
     } = useCustomForm<FormData>(SignInSchema, { username: '', password: '' })
     const { getMe } = useAuth()
 
-    const { request } = useRequest('POST')
+    const { request } = useRequest('POST', { toastErrors: false })
 
     const onSubmit = handleSubmit(async (data) => {
         try {
@@ -67,7 +67,14 @@ const SignInPage = () => {
             }
         } catch (error) {
             console.error(error)
-            toast.error('Error al iniciar sesión. Por favor, verifica tus credenciales e intenta de nuevo.')
+            // 403 = la contraseña es correcta pero su cuenta está pausada (p. ej. por adeudo al cerrar el mes):
+            // la API manda el aviso con el WhatsApp para reactivarla. Decirle «verifica tus credenciales» la confundía.
+            const { status, message } = (error ?? {}) as { status?: number; message?: string }
+            if (status === 403 && message) {
+                toast.error(message, { duration: 12000 })
+            } else {
+                toast.error('Error al iniciar sesión. Por favor, verifica tus credenciales e intenta de nuevo.')
+            }
         } finally {
             setLoading(false)
         }
