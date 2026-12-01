@@ -8,6 +8,13 @@
    De dos en dos, cada tarjeta nunca más ancha que la de siempre; los títulos y separadores ocupan la fila entera. */
 .hoy-page { --hoy-ancho: var(--hoy-col); }
 .hoy-page[data-columnas="2"] .hoy-feed { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+/* De dos en dos (sólo en ancho): el saludo se va adentro, junto a la estrategia y Novedades, así que la página es sólo
+   «seguimiento | contenido». Arriba, columnas que el navegador equilibra: ninguna tarjeta se estira ni se parte. */
+.hoy-page[data-columnas="2"] { grid-template-areas: 'rail body'; grid-template-rows: auto; }
+.hoy-arriba { columns: 2; column-gap: 16px; }
+/* El margen de la última de cada columna lo corta el navegador: entre ésta y «Mi unidad» queda el espacio normal (16) */
+.hoy-arriba > * { break-inside: avoid; margin-bottom: 16px; }
+.hoy-arriba > .hoy-titulo-llano { column-span: all; }
 
 /* La columna fija se desplaza sola cuando no cabe; la barra, fina y sólo al pasar por encima */
 .hoy-rail { scrollbar-width: thin; scrollbar-color: transparent transparent; }

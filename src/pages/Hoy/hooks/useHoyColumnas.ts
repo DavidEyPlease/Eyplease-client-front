@@ -12,8 +12,9 @@ const RIEL = 280 + 18
  * no está abierto»). La tarjeta del feed mide `--hoy-col` (sale del ALTO de la ventana, para que la
  * pieza quepa entera); antes el contenido medía eso siempre y, con el Asistente cerrado, quedaba una
  * columna angosta en medio de mucho vacío. Ahora se mide el espacio que de verdad hay: si caben dos
- * tarjetas, el feed va de dos en dos y lo de arriba (saludo, estrategia, Novedades) toma ese ancho.
- * Con el Asistente abierto casi nunca caben dos y todo queda como siempre. Nada cambia de lugar.
+ * tarjetas, todo va de dos en dos CON SU TAMAÑO DE SIEMPRE (David: «que se acomode, no que se
+ * extienda»): arriba el saludo y a su lado la estrategia y Novedades; abajo el feed. Con el Asistente
+ * abierto o en pantallas más chicas que `xl` queda como siempre.
  *
  * Devuelve el `ref` de la página, el de una regla invisible que mide `--hoy-col` y el acomodo:
  * `ancho` en px (null = el de siempre, una columna).
@@ -33,7 +34,8 @@ const useHoyColumnas = () => {
             const disponible = page.clientWidth - (xl.matches ? RIEL : 0)
             // SÓLO en el simulador (`…&antes=1`): como era antes, para compararlo
             const antes = import.meta.env.DEV && (window as { __hoyAntes?: boolean }).__hoyAntes === true
-            const columnas = !antes && disponible >= COLUMNA_MINIMA * 2 + ESPACIO ? 2 : 1
+            // Sólo en ancho (`xl`, con la columna del seguimiento a la izquierda): más angosto queda como siempre
+            const columnas = !antes && xl.matches && disponible >= COLUMNA_MINIMA * 2 + ESPACIO ? 2 : 1
             // Dos tarjetas nunca más anchas que la de siempre: así la pieza sigue cabiendo entera en la pantalla
             const ancho = columnas === 2 ? Math.floor(Math.min(disponible, columna * 2 + ESPACIO)) : null
             setAcomodo(previo => (previo.columnas === columnas && previo.ancho === ancho ? previo : { columnas, ancho }))
