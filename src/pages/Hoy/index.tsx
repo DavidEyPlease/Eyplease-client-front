@@ -8,6 +8,7 @@ import HoyRail from './components/HoyRail'
 import NovedadesStories from './components/NovedadesStories'
 import UnitFeed from './components/UnitFeed'
 import useUnitToday from './hooks/useUnitToday'
+import useHoyColumnas from './hooks/useHoyColumnas'
 import { useStrategyAccess } from '@/pages/Estrategia/feature'
 import StrategyHoyCard from '@/pages/Estrategia/components/StrategyHoyCard'
 import './hoy.css'
@@ -27,6 +28,8 @@ const HoyPage = () => {
     const feed = useUnitToday()
     const [chip, setChip] = useState('all')
     const feedRef = useRef<HTMLDivElement>(null)
+    // Con espacio (el Asistente cerrado, pantalla ancha) el feed va de dos en dos y lo de arriba se ensancha
+    const { pagina, regla, columnas, ancho } = useHoyColumnas()
     // «Tu estrategia» de la consultora: entrada temporal, detrás de su interruptor (todavía no existe el cobro del plan)
     const strategy = useStrategyAccess()
 
@@ -55,8 +58,10 @@ const HoyPage = () => {
     return (
         /* En ancho, la columna del seguimiento va fija a la izquierda. Más angosto, primero el saludo,
            luego el seguimiento en compacto y después el feed: lo primero que se lee es qué pasó hoy. */
-        <div className="hoy-page grid grid-cols-1 items-start gap-x-[18px] gap-y-4 [grid-template-areas:'head'_'rail'_'body'] xl:grid-cols-[280px_minmax(0,1fr)] xl:grid-rows-[auto_1fr] xl:[grid-template-areas:'rail_head'_'rail_body']">
-            <header className="hoy-rise mx-auto w-full max-w-(--hoy-col) [grid-area:head]">
+        <div ref={pagina} data-columnas={columnas} style={ancho ? { '--hoy-ancho': `${ancho}px` } as React.CSSProperties : undefined} className="hoy-page relative grid grid-cols-1 items-start gap-x-[18px] gap-y-4 [grid-template-areas:'head'_'rail'_'body'] xl:grid-cols-[280px_minmax(0,1fr)] xl:grid-rows-[auto_1fr] xl:[grid-template-areas:'rail_head'_'rail_body']">
+            {/* Mide `--hoy-col` (el ancho de una tarjeta) para saber cuántas caben */}
+            <i ref={regla} aria-hidden className="pointer-events-none invisible absolute top-0 left-0 h-0 w-(--hoy-col)" />
+            <header className="hoy-rise mx-auto w-full max-w-(--hoy-ancho) [grid-area:head]">
                 {conPortada ? (
                     <PortadaTemporada fecha={fechaHoy} nombre={firstName} sub={resumen} />
                 ) : (
@@ -75,11 +80,11 @@ const HoyPage = () => {
 
             {/* Fija al lado del feed, pero con su PROPIO desplazamiento: si la pantalla es baja y no cabe
                 entera, se baja con la rueda sobre ella en vez de quedar inalcanzable hasta el final del feed */}
-            <aside className="hoy-rail mx-auto grid w-full max-w-(--hoy-col) grid-cols-1 gap-4 [grid-area:rail] empty:hidden xl:sticky xl:top-[90px] xl:max-h-[calc(100vh-106px)] xl:max-w-none xl:overflow-y-auto xl:pb-2">
+            <aside className="hoy-rail mx-auto grid w-full max-w-(--hoy-ancho) grid-cols-1 gap-4 [grid-area:rail] empty:hidden xl:sticky xl:top-[90px] xl:max-h-[calc(100vh-106px)] xl:max-w-none xl:overflow-y-auto xl:pb-2">
                 <HoyRail onPickSection={onPickSection} />
             </aside>
 
-            <div className="mx-auto grid w-full max-w-(--hoy-col) grid-cols-1 gap-4 [grid-area:body]">
+            <div className="mx-auto grid w-full max-w-(--hoy-ancho) grid-cols-1 gap-4 [grid-area:body]">
                 <HomeOverdueBanner />
                 <BirthdayBanner />
 
@@ -88,7 +93,7 @@ const HoyPage = () => {
                 <NovedadesStories index={1} />
 
                 <div ref={feedRef} className="scroll-mt-[96px]">
-                    <UnitFeed feed={feed} chip={chip} onChip={setChip} index={2} />
+                    <UnitFeed feed={feed} chip={chip} onChip={setChip} index={2} columnas={columnas} />
                 </div>
             </div>
         </div>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es" translate="no">
+<head>
+<meta charset="UTF-8" />
+<title>Hoy a todo lo ancho · antes y ahora</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="/favicon.ico" />
+<!-- SÓLO DEV (no entra en el build): Hoy con el Asistente cerrado o abierto, como era (una columna) y como queda (de dos en
+     dos cuando cabe), a varios tamaños de pantalla. Usa el simulador: cuentas.html …&chat=0|1&antes=1. -->
+<style>
+  :root { color-scheme: dark; --violeta: #6C47FF; --oro: #ffe08a; --texto: #E9E6FF; --suave: #A7A1D6; --linea: rgba(255,255,255,.1); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(1200px 600px at 10% -10%, rgba(108,71,255,.25), transparent 60%), #0B0A1A; color: var(--texto); font: 14px/1.45 "Outfit Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .envoltura { max-width: 1760px; margin: 0 auto; padding: 22px 24px 60px; }
+  .titulo small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--oro); }
+  .titulo h1 { margin: 4px 0 0; font-size: 26px; line-height: 1.1; letter-spacing: -.02em; }
+  .titulo p { margin: 6px 0 0; color: var(--suave); max-width: 900px; }
+  .controles { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 14px; padding: 10px 14px; border: 1px solid var(--linea); border-radius: 16px; background: rgba(255,255,255,.03); position: sticky; top: 8px; z-index: 5; backdrop-filter: blur(12px); }
+  .grupo { display: flex; align-items: center; gap: 6px; }
+  .grupo > span { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--suave); margin-right: 2px; }
+  .grupo button, .accion { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--linea); background: rgba(255,255,255,.05); color: inherit; font: inherit; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+  .grupo button[aria-pressed="true"] { background: var(--violeta); border-color: var(--violeta); }
+  .accion { margin-left: auto; background: rgba(255,224,138,.12); border-color: rgba(255,224,138,.35); color: var(--oro); }
+  .vistas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 16px; }
+  .vista h3 { margin: 0 0 8px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--suave); }
+  .vista h3 b { color: var(--oro); }
+  .pantalla { position: relative; width: 100%; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 30px 70px -40px #000, 0 0 0 1px var(--linea); }
+  .barra-nav { height: 26px; display: flex; align-items: center; gap: 6px; padding: 0 10px; background: #1B1930; }
+  .barra-nav i { width: 9px; height: 9px; border-radius: 50%; background: #ff5f57; } .barra-nav i:nth-child(2) { background: #febc2e; } .barra-nav i:nth-child(3) { background: #28c840; }
+  .barra-nav span { margin-left: 8px; font-size: 11px; color: var(--suave); }
+  .marco { position: relative; overflow: hidden; }
+  .marco iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #F3F2FA; }
+  .notas { margin-top: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .caja { border: 1px solid var(--linea); border-radius: 18px; padding: 14px 16px; background: rgba(255,255,255,.035); }
+  .caja h4 { margin: 0 0 8px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--suave); }
+  .caja p, .caja li { margin: 0; color: #d9d5f5; } .caja ul { margin: 0; padding-left: 18px; } .caja li { margin: 4px 0; }
+  @media (max-width: 1100px) { .vistas, .notas { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="envoltura">
+  <div class="titulo">
+    <small>Web de clientas · Hoy</small>
+    <h1>Con el chat cerrado, Hoy usa todo el ancho</h1>
+    <p>Es la web real con cuentas de ejemplo. A la izquierda, Hoy como está ahora; a la derecha, como quedaría. Nada cambia de lugar: con espacio, lo de arriba se ensancha y las tarjetas de «Mi unidad» van de dos en dos, cada una del mismo tamaño que hoy. Al abrir el chat vuelve sola a una columna. Puedes desplazarte y abrir o cerrar el chat dentro de cada pantalla.</p>
+  </div>
+
+  <div class="controles">
+    <div class="grupo" data-grupo="tam"><span>Pantalla</span><button data-v="1280x800">Laptop 1280</button><button data-v="1370x760">Como la tuya</button><button data-v="1440x900">1440</button><button data-v="1920x1080">Monitor 1920</button></div>
+    <div class="grupo" data-grupo="chat"><span>Chat</span><button data-v="0">Cerrado</button><button data-v="1">Abierto</button></div>
+    <div class="grupo" data-grupo="plan"><span>Empresa</span><button data-v="nacional">Mary Kay</button><button data-v="zermat">Zermat</button></div>
+    <div class="grupo" data-grupo="tema"><span>Apariencia</span><button data-v="light">Día</button><button data-v="dark">Noche</button></div>
+    <button class="accion" id="recargar">↻ Volver a cargar</button>
+  </div>
+
+  <div class="vistas">
+    <div class="vista"><h3>Antes · <b>como está hoy</b></h3><div class="pantalla"><div class="barra-nav"><i></i><i></i><i></i><span>app.eyplease.com.mx</span></div><div class="marco"><iframe id="antes" title="Antes"></iframe></div></div></div>
+    <div class="vista"><h3>Ahora · <b>aprovechando el ancho</b></h3><div class="pantalla"><div class="barra-nav"><i></i><i></i><i></i><span>app.eyplease.com.mx</span></div><div class="marco"><iframe id="ahora" title="Ahora"></iframe></div></div></div>
+  </div>
+
+  <div class="notas">
+    <div class="caja"><h4>Qué cambia</h4><ul><li>Con el chat cerrado, el saludo, la estrategia y Novedades toman todo el ancho (Novedades enseña más historias).</li><li>Las tarjetas de «Mi unidad» van de dos en dos, en el mismo orden (izquierda a derecha).</li><li>En «Días anteriores» salen 4 en vez de 3, para no dejar una sola.</li></ul></div>
+    <div class="caja"><h4>Qué no cambia</h4><ul><li>La columna de la izquierda (perfil, seguimiento, reportes) y la barra de arriba.</li><li>El tamaño de cada tarjeta: la pieza sigue cabiendo entera en la pantalla.</li><li>Con el chat abierto, en el celular y en pantallas chicas, Hoy queda igual que hoy.</li></ul></div>
+    <div class="caja"><h4>Cuándo va de dos en dos</h4><p>Sólo cuando caben dos tarjetas completas (unos 900 px libres). En una laptop de 1280 con el chat cerrado sí; con el chat abierto, no. Se ajusta solo al abrir o cerrar el chat.</p></div>
+  </div>
+</div>
+
+<script>
+  const guardado = JSON.parse(sessionStorage.getItem('hoyancho:estado') || 'null')
+  const estado = Object.assign({ tam: '1370x760', chat: '0', plan: 'nacional', tema: 'light' }, guardado || {})
+  const params = new URLSearchParams(location.search)
+  for (const k of Object.keys(estado)) if (params.has(k)) estado[k] = params.get(k)
+  const $ = id => document.getElementById(id)
+
+  // Sin la entrada navideña encima (ya la vieron): se da por vista hoy
+  const dos = n => String(n).padStart(2, '0'), d = new Date()
+  try { localStorage.setItem(`temporada:entrada:navidad-${d.getFullYear()}:${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`, '1') } catch { /* nada */ }
+
+  const ajustar = () => {
+    const [w, h] = estado.tam.split('x').map(Number)
+    document.querySelectorAll('.marco').forEach(marco => {
+      const escala = marco.clientWidth / w
+      const iframe = marco.querySelector('iframe')
+      iframe.style.width = `${w}px`; iframe.style.height = `${h}px`
+      iframe.style.transform = `scale(${escala})`
+      marco.style.height = `${h * escala}px`
+    })
+  }
+  new ResizeObserver(ajustar).observe(document.querySelector('.vistas'))
+
+  const cargar = () => {
+    sessionStorage.setItem('hoyancho:estado', JSON.stringify(estado))
+    const base = { plan: estado.plan, nivel: '4', tema: estado.tema, chat: estado.chat, muestra: '1' }
+    $('antes').src = `/cuentas.html?${new URLSearchParams({ ...base, antes: '1' })}&t=${Date.now()}`
+    // El segundo, un momento después: comparten la sesión del simulador y así no se pisan al arrancar
+    setTimeout(() => { $('ahora').src = `/cuentas.html?${new URLSearchParams(base)}&t=${Date.now()}` }, 700)
+    document.querySelectorAll('.grupo').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === estado[g.dataset.grupo]))))
+    history.replaceState(null, '', `?tam=${estado.tam}&chat=${estado.chat}&plan=${estado.plan}&tema=${estado.tema}`)
+    ajustar()
+  }
+  document.querySelectorAll('.grupo').forEach(g => g.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { estado[g.dataset.grupo] = b.dataset.v; cargar() })))
+  $('recargar').addEventListener('click', cargar)
+  cargar()
+</script>
+</body>
+</html>

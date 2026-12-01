@@ -15,6 +15,7 @@
 //   plan=elite&ir=/my-unit                                 (la Directora invita con regalo, una por una)
 //   …&nivel=4&fecha=2026-12-24 (&muestra=1)               (la temporada en la web: Navidad / Año Nuevo; ver temporada.html)
 //   …&ir=/auth/sign-in                                     (la pantalla de acceso, sin sesión: así se ve la puerta en temporada)
+//   …&chat=0|1 (&antes=1)                                  (Hoy con el Asistente cerrado o abierto; «antes» = una sola columna, hoy-ancho.html)
 // La API es de mentira (mock-api.ts): planes y catálogo copiados de producción, gente y piezas inventadas.
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, useLocation } from 'react-router'
@@ -36,11 +37,18 @@ if (nivel !== null) sessionStorage.setItem('temporada:nivel', nivel)
 else if (params.has('plan')) sessionStorage.removeItem('temporada:nivel')
 fijarFecha(params.get('fecha'))
 const muestra = params.has('muestra')
+// La entrada animada sale cada vez sólo con …&entrada=1 (temporada.html); si no, una vez al día como en la web real
+if (params.get('entrada') === '1') sessionStorage.setItem('temporada:entrada-siempre', '1')
+else sessionStorage.removeItem('temporada:entrada-siempre')
 if (muestra) {
-    sessionStorage.setItem('temporada:entrada-siempre', '1')
     sessionStorage.setItem('temporada:mensaje-siempre', '1')
     for (const cuenta of ['DEMOTIENDA', 'ZM-DEMO']) for (const aviso of ['eyp:anuncio:boletin-interactivo:v1', 'eyp:anuncio:boletin-nacional:v1']) localStorage.setItem(`${aviso}:${cuenta}`, '1')
 }
+// El Asistente abierto o cerrado al entrar (…&chat=1|0) y Hoy como era antes de aprovechar el ancho (…&antes=1, hoy-ancho.html)
+const chat = params.get('chat')
+if (chat === '1' || chat === '0') localStorage.setItem('eyplease:assistant-dock', chat === '1' ? 'open' : 'closed')
+// (por ventana, no en sessionStorage: hoy-ancho.html pone «antes» y «ahora» lado a lado y comparten almacenamiento)
+if (params.get('antes') === '1') Object.assign(window, { __hoyAntes: true })
 const tema = params.get('tema')
 if (tema === 'light' || tema === 'dark') localStorage.setItem('vite-ui-theme', tema)
 // El registro empieza sin sesión y, al crear la cuenta, entra como consultora

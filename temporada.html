@@ -139,7 +139,7 @@
 
   const cargar = () => {
     sessionStorage.setItem('temporada:estado', JSON.stringify(estado))
-    const q = new URLSearchParams({ plan: estado.plan, nivel: estado.nivel, fecha: estado.fecha, tema: estado.tema, muestra: '1' })
+    const q = new URLSearchParams({ plan: estado.plan, nivel: estado.nivel, fecha: estado.fecha, tema: estado.tema, muestra: '1', entrada: '1' })
     if (estado.pantalla === 'acceso') q.set('ir', '/auth/sign-in')
     const src = `/cuentas.html?${q}&t=${Date.now()}`
     escritorio.src = src

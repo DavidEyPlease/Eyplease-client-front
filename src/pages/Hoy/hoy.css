@@ -4,6 +4,10 @@
 /* El ancho de la columna sale del ALTO de la ventana: la pieza es 4:5 y llena la tarjeta, así que a
    680 px mide 850 de alto y en una laptop no cabe entera con sus botones. Con esto siempre cabe. */
 .hoy-page { --hoy-col: min(680px, max(440px, calc((100vh - 250px) * .8))); }
+/* Lo que mide el contenido: una tarjeta, o dos cuando caben (useHoyColumnas lo pone en px con el Asistente cerrado).
+   De dos en dos, cada tarjeta nunca más ancha que la de siempre; los títulos y separadores ocupan la fila entera. */
+.hoy-page { --hoy-ancho: var(--hoy-col); }
+.hoy-page[data-columnas="2"] .hoy-feed { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 
 /* La columna fija se desplaza sola cuando no cabe; la barra, fina y sólo al pasar por encima */
 .hoy-rail { scrollbar-width: thin; scrollbar-color: transparent transparent; }

@@ -24,10 +24,11 @@ const STAGES: Array<{ key: UnitGroup['stage'], title: (month: string) => string 
 ]
 
 /** Cuántos días anteriores se enseñan antes de mandar a la pantalla completa. */
-const PREVIOUS_SHOWN = 3
+/** Cuántas de días anteriores se enseñan: 3 en una columna, 4 de dos en dos (para no dejar una sola en la última fila) */
+const PREVIOUS_SHOWN = { 1: 3, 2: 4 } as const
 
 const Divider = ({ children }: { children: React.ReactNode }) => (
-    <div className="flex items-center gap-3 px-1 text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
+    <div className="col-span-full flex items-center gap-3 px-1 text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
         <span className="h-px flex-1 bg-border" />{children}<span className="h-px flex-1 bg-border" />
     </div>
 )
@@ -40,10 +41,12 @@ interface Props {
     chip: string
     onChip: (chip: string) => void
     index?: number
+    /** De dos en dos cuando hay espacio (ver useHoyColumnas); lo que no es tarjeta ocupa la fila entera */
+    columnas?: 1 | 2
 }
 
 /** El feed del Hoy: lo publicado hoy, por sección; lo anterior se pliega y vive completo en Mi unidad. */
-const UnitFeed = ({ feed, chip, onChip, index = 0 }: Props) => {
+const UnitFeed = ({ feed, chip, onChip, index = 0, columnas = 1 }: Props) => {
     const navigate = useNavigate()
     const setPostFilters = usePostsStore(state => state.setFilters)
     const { groups, todayGroups, previousGroups, loading, patchPost, mainSection, scopes, setMainSection, sections } = feed
@@ -82,8 +85,8 @@ const UnitFeed = ({ feed, chip, onChip, index = 0 }: Props) => {
     )
 
     return (
-        <section className="grid grid-cols-1 gap-4">
-            <div className="hoy-rise flex flex-wrap items-center justify-between gap-2" style={{ '--i': index } as React.CSSProperties}>
+        <section className="hoy-feed grid grid-cols-1 gap-4">
+            <div className="hoy-rise col-span-full flex flex-wrap items-center justify-between gap-2" style={{ '--i': index } as React.CSSProperties}>
                 <h2 className="text-[15px] font-extrabold tracking-tight">{copy.title}</h2>
                 {scopes.length > 1 && (
                     <div className="inline-flex rounded-xl bg-foreground/5 p-[3px]">
@@ -102,7 +105,7 @@ const UnitFeed = ({ feed, chip, onChip, index = 0 }: Props) => {
             </div>
 
             {chips.length > 1 && (
-                <div ref={chipsRow} className="hoy-stories hoy-rise relative -mt-1.5 flex gap-1.5 overflow-x-auto p-0.5" style={{ '--i': index + 1 } as React.CSSProperties}>
+                <div ref={chipsRow} className="hoy-stories hoy-rise relative col-span-full -mt-1.5 flex gap-1.5 overflow-x-auto p-0.5" style={{ '--i': index + 1 } as React.CSSProperties}>
                     {[{ key: 'all', label: 'Todo', count: piecesOf(groups) }, ...chips].map(item => (
                         <button
                             key={item.key}
@@ -121,7 +124,7 @@ const UnitFeed = ({ feed, chip, onChip, index = 0 }: Props) => {
             )}
 
             {loading && !groups.length && (
-                <div className="shell-glass overflow-hidden rounded-[22px]">
+                <div className="shell-glass col-span-full overflow-hidden rounded-[22px]">
                     <div className="flex items-center gap-2.5 px-4 py-3.5">
                         <span className="hoy-skel size-[38px] rounded-[13px]" />
                         <span className="grid flex-1 gap-1.5"><span className="hoy-skel h-3 w-32 rounded-full" /><span className="hoy-skel h-2.5 w-20 rounded-full" /></span>
@@ -138,7 +141,7 @@ const UnitFeed = ({ feed, chip, onChip, index = 0 }: Props) => {
                     if (!list.length) return null
                     const months = new Set(list.map(group => group.month))
                     return (
-                        <div key={stage.key} className="grid grid-cols-1 gap-4">
+                        <div key={stage.key} className="hoy-feed col-span-full grid grid-cols-1 gap-4">
                             <Divider>{stage.title(months.size === 1 ? [...months][0] : '')} · {piecesOf(list)}</Divider>
                             {list.map(card)}
                         </div>
@@ -147,7 +150,7 @@ const UnitFeed = ({ feed, chip, onChip, index = 0 }: Props) => {
             ) : (
                 <>
                     {!loading && !today.length && (
-                        <p className="shell-glass hoy-rise rounded-[22px] px-5 py-8 text-center text-[13px] text-muted-foreground" style={{ '--i': index + 2 } as React.CSSProperties}>
+                        <p className="shell-glass hoy-rise col-span-full rounded-[22px] px-5 py-8 text-center text-[13px] text-muted-foreground" style={{ '--i': index + 2 } as React.CSSProperties}>
                             {groups.length ? copy.empty : (can('portal') ? 'Todavía no hay publicaciones este mes. En cuanto se carguen tus reportes, aquí aparecen.' : 'Todavía no hay publicaciones este mes. En cuanto el equipo suba tus piezas, aquí aparecen.')}
                         </p>
                     )}
@@ -157,9 +160,9 @@ const UnitFeed = ({ feed, chip, onChip, index = 0 }: Props) => {
                     {previousGroups.length > 0 && (
                         <>
                             <Divider>Días anteriores · {piecesOf(previousGroups)}</Divider>
-                            {previousGroups.slice(0, PREVIOUS_SHOWN).map(card)}
-                            {previousGroups.length > PREVIOUS_SHOWN && (
-                                <button type="button" onClick={() => openAll()} className="flex cursor-pointer items-center justify-center gap-1.5 py-1 text-[12.5px] font-bold text-primary hover:underline">
+                            {previousGroups.slice(0, PREVIOUS_SHOWN[columnas]).map(card)}
+                            {previousGroups.length > PREVIOUS_SHOWN[columnas] && (
+                                <button type="button" onClick={() => openAll()} className="col-span-full flex cursor-pointer items-center justify-center gap-1.5 py-1 text-[12.5px] font-bold text-primary hover:underline">
                                     Ver todo el mes en Publicaciones <ArrowRightIcon className="size-3.5" />
                                 </button>
                             )}
