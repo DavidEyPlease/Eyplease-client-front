@@ -2,11 +2,11 @@
 <html lang="es" translate="no">
 <head>
 <meta charset="UTF-8" />
-<title>La plantilla del mes en Boletín · 3 propuestas</title>
+<title>La plantilla del mes en Boletín · escaparate</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="icon" href="/favicon.ico" />
-<!-- SÓLO DEV (no entra en el build): las propuestas para presentar la plantilla del mes en la página Boletín (1-dic-2026),
-     sobre la web real con el simulador (cuentas.html …&pdm=a|b|c&ir=/newsletter). -->
+<!-- SÓLO DEV (no entra en el build): la página Boletín con la plantilla del mes como escaparate (David eligió la 3 de tres,
+     1-dic-2026), sobre la web real con el simulador (cuentas.html …&ir=/newsletter). -->
 <style>
   :root { color-scheme: dark; --violeta: #6C47FF; --oro: #ffe08a; --texto: #E9E6FF; --suave: #A7A1D6; --linea: rgba(255,255,255,.1); }
   * { box-sizing: border-box; }
@@ -53,11 +53,9 @@
 <div class="envoltura">
   <div class="titulo">
     <small>Web de clientas · Boletín</small>
-    <h1>La plantilla del mes, protagonista: tres maneras de presentarla</h1>
-    <p>Es la web real con cuentas de ejemplo (nada se guarda). En las tres ya no está el anuncio «Boletín interactivo», y la plantilla del mes sale con sus tres salidas a la vista: el interactivo con su piel, el PDF y el PowerPoint. Puedes tocar todo dentro de las pantallas.</p>
+    <h1>La plantilla del mes como escaparate</h1>
+    <p>La que elegiste. Es la web real con cuentas de ejemplo (nada se guarda). Ya no está el anuncio «Boletín interactivo»: la plantilla del mes sale en grande con su interactivo corriendo y sus tres salidas. Puedes tocar todo dentro de las pantallas (PDF y PowerPoint se «generan» de mentira).</p>
   </div>
-
-  <div class="propuestas" id="propuestas"></div>
 
   <div class="controles">
     <div class="grupo" data-grupo="cuenta"><span>Cuenta</span><button data-v="elite">Elite (con interactivo)</button><button data-v="basico">Básico (con candado)</button><button data-v="nacional">Área</button></div>
@@ -70,12 +68,12 @@
     <div class="vista"><h3>Celular · 390</h3><div class="telefono"><div class="pantalla"><iframe id="celular" title="Celular"></iframe></div></div></div>
   </div>
 
-  <div class="ficha" id="ficha"></div>
-
   <div class="caja comun">
-    <h4>En las tres</h4>
+    <h4>Qué lleva</h4>
     <ul>
-      <li>Se quita el anuncio «Boletín interactivo» de la página y también la ventana que salía al entrar a Hoy (enseñaba septiembre).</li>
+      <li>La portada del mes difuminada de fondo, su nombre en grande («Navideña») y, a la derecha, una laptop con su interactivo corriendo con la piel del mes (tocarla abre la portada en grande).</li>
+      <li>«Abrir el interactivo» como botón principal; PDF y PowerPoint al lado.</li>
+      <li>Se quita el anuncio «Boletín interactivo» de la página y también la ventana que salía al entrar a Hoy (enseñaba septiembre). La ventana del interactivo del Área se queda como está.</li>
       <li><b>Llega sola cada mes:</b> se presenta la plantilla más nueva que manda el servidor (su nombre, su portada y su piel del interactivo, que se reconoce por su número). Cuando llegue la 12 con su piel, sale igual sin tocar esta página.</li>
       <li>PDF y PowerPoint en <b>un clic</b> (antes: elegir el formato y luego «Generar»). Se arma en segundo plano, como siempre.</li>
       <li>Los planes sin interactivo lo ven con candado: «Ver un ejemplo» (ahora con la piel del mes, ya no la de septiembre) y «Subir a Elite».</li>
@@ -86,43 +84,19 @@
 </div>
 
 <script>
-  const PROPUESTAS = [
-    { v: 'a', n: 1, nombre: 'Clara', corta: 'La portada en grande y sus tres salidas como opciones claras, una debajo de otra.',
-      lleva: ['La portada de la plantilla del mes a la izquierda (tócala para verla en grande)', 'Su nombre en grande («Navideña») y «La nueva de diciembre»', 'Tres opciones grandes: Interactivo (destacado), PDF y PowerPoint, cada una con una línea de para qué sirve'],
-      pros: ['La más clara: se entiende de un vistazo qué hacer', 'Ligera: no carga nada extra', 'La más rápida de terminar'],
-      contras: ['No enseña cómo se ve el interactivo: sólo lo nombra'] },
-    { v: 'b', n: 2, nombre: 'Tres tarjetas', reco: true, corta: 'Cada salida en su tarjeta con una vista de lo que entrega: el interactivo corriendo, la hoja del PDF y las diapositivas.',
-      lleva: ['Arriba, «Plantilla 11 · Navideña» y «La nueva de diciembre»', 'Interactivo: su boletín de verdad corriendo en chiquito, con la piel del mes', 'PDF: la portada como hoja impresa · PowerPoint: la portada como diapositivas', 'Cada tarjeta con su botón: Abrir · Generar · Generar'],
-      pros: ['Explica las tres salidas sin palabras: cada una enseña lo que entrega', 'El interactivo se ve con su piel nueva cada mes', 'Las tres pesan igual, pero el interactivo va primero y más ancho'],
-      contras: ['Carga el interactivo en chiquito al abrir la página (un poco más pesada)', 'La portada se ve chica arriba (se agranda al tocarla)'] },
-    { v: 'c', n: 3, nombre: 'Escaparate', corta: 'Como lanzamiento: la portada de fondo, el nombre enorme y el interactivo corriendo en una laptop.',
-      lleva: ['La portada del mes difuminada de fondo, con «Navideña» en grande', '«Abrir el interactivo» como botón principal; PDF y PowerPoint al lado', 'A la derecha, una laptop con su interactivo corriendo con la piel del mes'],
-      pros: ['La más vistosa: se siente como estreno cada mes', 'El interactivo es la estrella'],
-      contras: ['PDF y PowerPoint quedan como secundarios', 'El fondo depende de los colores de cada portada (con una portada muy clara se ve más gris)', 'Carga el interactivo en chiquito al abrir la página'] },
-  ]
-  const guardado = JSON.parse(sessionStorage.getItem('boletin:estado') || 'null')
-  const estado = Object.assign({ v: 'b', cuenta: 'elite', tema: 'light' }, guardado || {})
+  const guardado = JSON.parse(sessionStorage.getItem('boletin:estado2') || 'null')
+  const estado = Object.assign({ cuenta: 'elite', tema: 'light' }, guardado || {})
   const $ = id => document.getElementById(id)
-  $('propuestas').innerHTML = PROPUESTAS.map(p => `<button class="prop" data-v="${p.v}"><span class="num">${p.n}</span><b>${p.nombre}</b>${p.reco ? '<span class="reco">La que recomiendo</span>' : ''}<p>${p.corta}</p></button>`).join('')
-  const pintarFicha = () => {
-    const p = PROPUESTAS.find(x => x.v === estado.v)
-    $('ficha').innerHTML = `
-      <div class="caja"><h4>${p.n} · ${p.nombre}: qué lleva</h4><ul>${p.lleva.map(x => `<li>${x}</li>`).join('')}</ul></div>
-      <div class="caja pros"><h4>A favor</h4><ul>${p.pros.map(x => `<li>${x}</li>`).join('')}</ul></div>
-      <div class="caja contras"><h4>En contra</h4><ul>${p.contras.map(x => `<li>${x}</li>`).join('')}</ul></div>`
-  }
   const ajustar = () => { const m = $('marco'); const e = m.clientWidth / 1440; $('escritorio').style.transform = `scale(${e})`; m.style.height = `${1000 * e}px` }
   new ResizeObserver(ajustar).observe($('marco'))
   const cargar = () => {
-    sessionStorage.setItem('boletin:estado', JSON.stringify(estado))
-    const q = `plan=${estado.cuenta}${estado.cuenta === 'nacional' ? '&rango=national_director' : ''}&tema=${estado.tema}&chat=0&muestra=1&pdm=${estado.v}&ir=%2Fnewsletter`
+    sessionStorage.setItem('boletin:estado2', JSON.stringify(estado))
+    const q = `plan=${estado.cuenta}${estado.cuenta === 'nacional' ? '&rango=national_director' : ''}&tema=${estado.tema}&chat=0&muestra=1&ir=%2Fnewsletter`
     $('escritorio').src = `/cuentas.html?${q}&t=${Date.now()}`
     setTimeout(() => { $('celular').src = `/cuentas.html?${q}&t=${Date.now()}&c=1` }, 600)
-    document.querySelectorAll('.prop').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === estado.v)))
     document.querySelectorAll('.grupo').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === estado[g.dataset.grupo]))))
-    pintarFicha(); ajustar()
+    ajustar()
   }
-  document.querySelectorAll('.prop').forEach(b => b.addEventListener('click', () => { estado.v = b.dataset.v; cargar() }))
   document.querySelectorAll('.grupo').forEach(g => g.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { estado[g.dataset.grupo] = b.dataset.v; cargar() })))
   $('recargar').addEventListener('click', cargar)
   cargar()

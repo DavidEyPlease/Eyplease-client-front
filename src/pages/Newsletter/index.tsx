@@ -16,7 +16,7 @@ import { useNewsletterWizard } from '@/pages/Dashboard/components/Newsletter/use
 import { NEWSLETTER_TYPE_META, ReportFileType } from '@/pages/Dashboard/components/Newsletter/wizardSteps'
 import RingMeter from '@/pages/Hoy/components/RingMeter'
 import '@/pages/Hoy/hoy.css'
-import PlantillaDelMes, { Interactivo, Variante } from '@/pages/Newsletter/PlantillaDelMes'
+import PlantillaDelMes, { Interactivo } from '@/pages/Newsletter/PlantillaDelMes'
 import { ofrecerBoletinDinamico, pielDePlantilla, puedeVerBoletinDinamico, puedeVerBoletinNacional } from '@/pages/NewsletterInteractive/acceso'
 import { NEWSLETTER_TAG } from '@/pages/Reports/lib'
 import useReportsStatus from '@/pages/Reports/useReportsStatus'
@@ -44,8 +44,6 @@ const NewsletterStudio = () => {
     /* PDF y PowerPoint en un clic: se elige el formato y, ya puesto, se genera */
     const [generando, setGenerando] = useState<ReportFileType | null>(null)
     const [listo, setListo] = useState<ReportFileType | null>(null)
-    /* Cómo se presenta la plantilla del mes: SÓLO en el simulador se puede cambiar (…&pdm=a|b|c), para que David elija */
-    const variante: Variante = (import.meta.env.DEV ? (sessionStorage.getItem('boletin:propuesta') as Variante | null) : null) ?? 'a'
     const [sheetOpen, setSheetOpen] = useState(false)
 
     const { type, newsletters, templates, templateId, setType, setTemplateId } = wizard
@@ -138,11 +136,10 @@ const NewsletterStudio = () => {
 
             <AnnualReport />
 
-            {/* La plantilla del mes, protagonista, con sus tres salidas (antes: el anuncio «Boletín interactivo» y la tarjeta
-                «Tu boletín» con el interactivo de tercera opción). Sale de lo que manda el servidor: llega sola cada mes. */}
+            {/* La plantilla del mes, protagonista, como escaparate con sus tres salidas (antes: el anuncio «Boletín interactivo»
+                y la tarjeta «Tu boletín» con el interactivo de tercera opción). Sale de lo que manda el servidor: llega sola. */}
             {selected ? (
                 <PlantillaDelMes
-                    variante={variante}
                     template={selected}
                     esLaNueva={selected.id === newest?.id}
                     esLaSuya={selected.id === user?.template_id}
