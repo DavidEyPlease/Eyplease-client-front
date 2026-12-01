@@ -12,6 +12,7 @@ import FilterPosts from './components/FilterPosts'
 import PostsHeader from './components/PostsHeader'
 import PostsTray from './components/PostsTray'
 import usePostSections from './hooks/usePostSections'
+import useSectionPosts from '@/pages/Hoy/hooks/useSectionPosts'
 
 /** Ritmo del sondeo mientras haya regeneraciones: las imágenes salen rápido, los videos tardan mucho más. */
 const REGENERATE_POLL_MS = 4000
@@ -44,6 +45,23 @@ const PostsPage = () => {
 		if (sections.some(section => section.key.toString() === filters.section.toString())) return
 		setFilters({ section: getDefaultSection(mainSection) })
 	}, [sections, filters.section, mainSection, getDefaultSection, setFilters])
+
+	/* Abre en la primera sección que tenga piezas (David, 1-dic-2026: «entré y me sale vacía»). Antes abría siempre en
+	   Cumpleaños y, a principio de mes o un día sin cumpleaños, se veía vacía aunque otras secciones tuvieran piezas.
+	   Se sabe con las mismas peticiones del Hoy (misma caché). Sólo al entrar o al cambiar de ámbito: si ella elige una
+	   sección, o llega con una (desde Hoy «Ver todo el mes»), se respeta. */
+	const conPiezas = useSectionPosts(mainSection)
+	const [sectionPicked, setSectionPicked] = useState(false)
+	useEffect(() => {
+		if (sectionPicked || conPiezas.loading || !conPiezas.sections.length) return
+		const piecesIn = (index: number) => (conPiezas.postsBySection[index] ?? []).length
+		const current = conPiezas.sections.findIndex(section => section.key.toString() === filters.section.toString())
+		if (current < 0 || piecesIn(current) === 0) {
+			const first = conPiezas.sections.findIndex((_, index) => piecesIn(index) > 0)
+			if (first >= 0) setFilters({ section: conPiezas.sections[first].key.toString() as PostSectionTypes })
+		}
+		setSectionPicked(true)
+	}, [sectionPicked, conPiezas.loading, conPiezas.sections, conPiezas.postsBySection, filters.section, setFilters])
 
 	const {
 		data,
@@ -88,6 +106,7 @@ const PostsPage = () => {
 	/* Cambiar a una sección de cumpleaños pasa por la puerta: si está cerrada, abre el aviso y no navega */
 	const onSelectSection = (section: PostSectionTypes) => {
 		if (isBirthdaySection(section) && !requestFeature(BillingRestrictedFeature.BIRTHDAY_POSTS)) return
+		setSectionPicked(true)
 		setFilters({ section })
 	}
 
@@ -95,7 +114,7 @@ const PostsPage = () => {
 		<FilterPosts
 			mainSection={mainSection}
 			activeSection={filters.section}
-			setMainSection={section => setFilters({ post_type: section, section: getDefaultSection(section) })}
+			setMainSection={section => { setSectionPicked(false); setFilters({ post_type: section, section: getDefaultSection(section) }) }}
 			setPostSection={onSelectSection}
 		/>
 	)

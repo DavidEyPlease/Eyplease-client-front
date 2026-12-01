@@ -28,6 +28,8 @@ const useSponsoredActions = () => {
 
             return { ...current, pages }
         })
+        /* La foto y el resto también en Mi unidad (sus tarjetas y su ficha leen el directorio de la unidad) */
+        queryClient.invalidateQueries({ queryKey: ['unit', 'directory'] })
     }
 
     const onRemoveVendor = async (sponsoredId: string) => {

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { CameraIcon, ChevronRightIcon, DownloadIcon, GiftIcon, MessageCircleIcon, SearchIcon } from 'lucide-react'
 
@@ -9,7 +9,8 @@ import { askAssistant } from '@/layouts/TopShell/assistantBridge'
 import { isNewShell } from '@/layouts/TopShell/useNewShell'
 import { cn } from '@/lib/utils'
 import HttpService from '@/services/http'
-import { useGalleryStore } from '@/store/gallery'
+import Modal from '@/components/common/Modal'
+import { GalleryList } from '@/pages/Gallery'
 import RingMeter from '@/pages/Hoy/components/RingMeter'
 import '@/pages/Hoy/hoy.css'
 import { DirectorCard, InviteRow } from './components'
@@ -31,8 +32,8 @@ const normal = (text: string) => text.toLocaleLowerCase('es-MX').normalize('NFD'
 const MyDirectorsPage = () => {
     const { enabled, loading, error, data } = useAreaDirectors()
     const queryClient = useQueryClient()
-    const navigate = useNavigate()
-    const setGalleryFilters = useGalleryStore(state => state.setFilters)
+    /* Las fotos de sus Directoras se suben aquí mismo (antes, en Galería → Directoras) */
+    const [photosOpen, setPhotosOpen] = useState(false)
     // Su invitación con su foto y su nombre: se descarga desde que entra para que «Invítala» la mande en el mismo toque
     const invitacion = useInvitationImage(!!data?.invitation_image)
     const [filter, setFilter] = useState<Filter>('all')
@@ -142,11 +143,11 @@ const MyDirectorsPage = () => {
                         )
                     )}
 
-                    {/* Después de los indicadores, sus fotos: se suben donde siempre (Galería → Directoras) */}
+                    {/* Después de los indicadores, sus fotos: se abren aquí mismo, con la foto de cada una para subirla o cambiarla */}
                     {filter === 'all' && !term && (
                         <button
                             type="button"
-                            onClick={() => { setGalleryFilters({ vendorRole: 'directors', letter: '', search: '' }); navigate(APP_ROUTES.HOME.GALLERY) }}
+                            onClick={() => setPhotosOpen(true)}
                             className={cn(CARD, 'flex cursor-pointer items-center gap-3 p-4 text-left transition-colors hover:border-[#6C47FF]/40')}
                         >
                             <span className="hoy-soft grid size-11 shrink-0 place-items-center rounded-[14px] text-[#6C47FF] dark:text-[#BBAAFF]"><CameraIcon className="size-5" /></span>
@@ -207,6 +208,9 @@ const MyDirectorsPage = () => {
                     </p>
                 </>
             )}
+            <Modal open={photosOpen} onOpenChange={setPhotosOpen} size="xxl" title="Fotos de tus Directoras" description="La foto con que sale cada una en sus reconocimientos. Tócala para subirla o cambiarla.">
+                {photosOpen && <GalleryList vendorRole="directors" memberLabel="Directora" />}
+            </Modal>
         </div>
     )
 }

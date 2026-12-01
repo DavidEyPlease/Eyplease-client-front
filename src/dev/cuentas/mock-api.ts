@@ -516,14 +516,33 @@ const unitPeople = () => ({
     })),
 })
 /** GET /sponsored (Galería): su unidad, con su apodo; las Directoras del Área no se simulan */
+/* Galería (hoy «Todas» en Mi unidad y «Fotos de tus Directoras»): unas con foto y otras sin, ocultar en reportes y
+   quitar de la lista. La «foto» de ejemplo es un retrato dibujado (las demos no traen fotos de personas reales). */
+const personPhotos: Record<string, string> = {}
+const hiddenInReports = new Set<string>()
+const removedPeople = new Set<string>()
+const DEMO_DIRECTORS = ['Patricia Lozano Garza', 'Claudia Ríos Mendoza', 'Verónica Salas Ortiz', 'Irma Castañeda Luna', 'Leticia Moreno Paz']
+const portrait = (name: string, hue: number) => {
+    const ini = name.split(/\s+/).slice(0, 2).map(word => word[0]).join('')
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue},70%,78%)"/><stop offset="1" stop-color="hsl(${hue + 30},60%,52%)"/></linearGradient></defs><rect width="120" height="120" fill="url(#g)"/><circle cx="60" cy="48" r="22" fill="rgba(255,255,255,.75)"/><path d="M18 120c4-26 22-40 42-40s38 14 42 40z" fill="rgba(255,255,255,.75)"/><text x="60" y="56" font-family="Arial" font-weight="700" font-size="18" text-anchor="middle" fill="hsl(${hue},45%,35%)">${ini}</text></svg>`
+    return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
+}
+const photoFor = (id: string, name: string, index: number) => {
+    const url = personPhotos[id] ?? (index % 3 === 1 ? null : portrait(name, (index * 47) % 360))
+    // `uri` también, como en producción: sin él la tarjeta enseña «Cargar foto» aunque haya foto
+    return url ? { url, uri: `demo/retrato-${id}.svg` } : null
+}
 const galleryPage = (q: URLSearchParams) => {
     const search = (q.get('search') ?? '').trim().toLocaleLowerCase('es-MX')
     const letter = (q.get('letter') ?? '').toLocaleLowerCase('es-MX')
-    const items = q.get('vendorRole') === 'directors' ? [] : PEOPLE.map((name, index) => ({
-        ...withNickname({ id: `person-${index}` }), name: (personEdits[`person-${index}`]?.name ?? name).toUpperCase(), account: `00${index}4${index}1`, country: 'MX',
-        gender: personEdits[`person-${index}`]?.gender ?? 'female', photo: null, rank: 'Consultora', display_in_reports: true,
-        created_at: iso(200), updated_at: iso(1),
-    })).filter(item => (!search || `${item.name} ${item.account}`.toLocaleLowerCase('es-MX').includes(search)) && (!letter || item.name.toLocaleLowerCase('es-MX').startsWith(letter)))
+    const directors = q.get('vendorRole') === 'directors'
+    const base = directors
+        ? DEMO_DIRECTORS.map((name, index) => ({ id: `director-${index}`, name: name.toUpperCase(), account: `D${index}7${index}20`, rank: 'Directora', nickname: null }))
+        : PEOPLE.map((name, index) => ({ ...withNickname({ id: `person-${index}` }), name: (personEdits[`person-${index}`]?.name ?? name).toUpperCase(), account: `00${index}4${index}1`, rank: 'Consultora' }))
+    const items = base.map((item, index) => ({
+        ...item, country: 'MX', gender: personEdits[item.id]?.gender ?? 'female', photo: photoFor(item.id, item.name, index),
+        display_in_reports: !hiddenInReports.has(item.id), created_at: iso(200), updated_at: iso(1),
+    })).filter(item => !removedPeople.has(item.id) && (!search || `${item.name} ${item.account}`.toLocaleLowerCase('es-MX').includes(search)) && (!letter || item.name.toLocaleLowerCase('es-MX').startsWith(letter)))
     return page(items)
 }
 const monthKey = () => month(0).slice(0, 7)
@@ -862,7 +881,9 @@ export const installMockApi = (plan: DemoPlan, role: 'director' | 'consultant', 
         else if (path === '/posts') {
             const section = q.get('section') ?? ''
             // Como la API real: una sección que el plan no trae no devuelve nada
-            response = ownedSections.has(section) ? respond(page(postsFor(plan, section).map(withRedo))) : respond(null, 403)
+            // `…&vacias=birthdays,pink_circle`: esas secciones sin piezas, como un 1 de mes (Publicaciones abría vacía)
+            const vacias = (sessionStorage.getItem('cuentas:vacias') ?? '').split(',').filter(Boolean)
+            response = !ownedSections.has(section) ? respond(null, 403) : respond(page(vacias.includes(section) ? [] : postsFor(plan, section).map(withRedo)))
         }
         // Una Directora de un Área cuya Nacional tiene el plan Nacional: su tarjeta se lo avisa una vez
         else if (path === '/posts/stats/coverage') response = respond(owned.has('unity') ? { people_count: 52, people_reached: 7, percent: 13, followed_by: PLAN_KEYS[actual.id] === 'national' ? null : { name: 'Patricia Lozano Garza', title: 'Directora Nacional' } } : { people_count: 0, people_reached: 0, percent: 0, followed_by: null })
@@ -896,8 +917,21 @@ export const installMockApi = (plan: DemoPlan, role: 'director' | 'consultant', 
                 const body = JSON.parse(String(init?.body ?? '{}')) as { name?: string, gender?: string, nickname?: string | null }
                 if ('nickname' in body) nicknames[id] = String(body.nickname ?? '').trim() || null
                 personEdits[id] = { ...personEdits[id], ...(body.name ? { name: body.name } : {}), ...(body.gender ? { gender: body.gender } : {}) }
-                response = respond({ id, ...body, nickname: nicknames[id] ?? null })
+                // Una foto nueva: en la demo, un retrato dibujado distinto (la subida es de mentira)
+                const photo = (body as { photo?: string }).photo ? { url: (personPhotos[id] = portrait(personEdits[id]?.name ?? 'Nueva Foto', 140)), uri: `demo/retrato-${id}.svg` } : undefined
+                response = respond({ id, ...body, ...(photo ? { photo } : {}), nickname: nicknames[id] ?? null })
             } else response = respond({})
+        }
+        /* Ocultar en reportes y quitar de su lista (lo que antes se hacía en Galería) */
+        else if (/^\/sponsorships\/[^/]+$/.test(path) && method === 'PATCH') {
+            const id = path.split('/').pop() as string
+            const body = JSON.parse(String(init?.body ?? '{}')) as { display_in_reports?: boolean }
+            if (body.display_in_reports === false) hiddenInReports.add(id); else hiddenInReports.delete(id)
+            response = respond({ id, display_in_reports: body.display_in_reports !== false })
+        }
+        else if (/^\/sponsorships\/[^/]+$/.test(path) && method === 'DELETE') {
+            removedPeople.add(path.split('/').pop() as string)
+            response = respond(null)
         }
         else if (path === '/tools/saved') response = respond(page(savedStore))
         else if (/^\/tools\/saved\/[^/]+$/.test(path) && method === 'DELETE') {

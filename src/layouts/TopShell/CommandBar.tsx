@@ -9,6 +9,7 @@ import { ICONS } from '@/components/sidebar/icons'
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { APP_ROUTES } from '@/constants/app'
 import { PermissionKeys } from '@/interfaces/permissions'
+import { MenuKeys } from '@/interfaces/common'
 import useAuthStore from '@/store/auth'
 import { askAssistant } from './assistantBridge'
 
@@ -69,7 +70,8 @@ const CommandBar = ({ labelOf }: Props) => {
     const ask = (text: string) => { setOpen(false); askAssistant(text) }
 
     const pages = [
-        ...sidebarMenu.map(item => ({ key: item.key.toString(), label: labelOf(item.key.toString(), item.label), path: item.path, Icon: ICONS[item.icon] })),
+        /* Galería ya no es una página: es «Todas» en Mi unidad (abajo) */
+        ...sidebarMenu.filter(item => item.key !== MenuKeys.GALLERY).map(item => ({ key: item.key.toString(), label: labelOf(item.key.toString(), item.label), path: item.path, Icon: ICONS[item.icon] })),
         ...(hasNewsletter && can('newsletter') ? [{ key: 'newsletter', label: 'Boletín', path: APP_ROUTES.HOME.NEWSLETTER, Icon: NewspaperIcon }] : []),
         ...(hasUnit ? [
             ...(can('indicators') ? [{ key: 'indicators', label: 'Indicadores', path: APP_ROUTES.INDICATORS, Icon: ChartNoAxesColumnIcon }] : []),

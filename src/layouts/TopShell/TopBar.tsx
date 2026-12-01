@@ -33,7 +33,10 @@ import { ConGorro, GuirnaldaBarra } from '@/components/temporada/Adornos'
  */
 const DIRECT_FIRST: MenuKeys[] = [MenuKeys.HOME]
 const GROUPS: Array<{ label: string, keys: MenuKeys[] }> = [
-    { label: 'Mi negocio', keys: [MenuKeys.POSTS, MenuKeys.GALLERY, MenuKeys.MY_CLIENTS] },
+    /* Sin Publicaciones ni Galería (David, 1-dic-2026: «es demasiado extensa»). Las piezas del mes están en Hoy (al
+       elegir una sección sale entera) y Publicaciones sigue en «Ver todo el mes» y en los avisos; las fotos de cada
+       consultora están en Mi unidad («Todas» y su ficha) y las de las Directoras en Mis Directoras, como en la app. */
+    { label: 'Mi negocio', keys: [MenuKeys.MY_CLIENTS] },
     { label: 'Contenido', keys: [MenuKeys.TOOLS, MenuKeys.TRAININGS, MenuKeys.SERVICES] },
 ]
 const DIRECT_LAST: MenuKeys[] = [MenuKeys.UPLOAD_REPORTS]
@@ -57,7 +60,7 @@ const copyFor = (t: (term: CompanyTerm) => string): Partial<Record<MenuKeys, { l
  */
 const unitExtras = (t: (term: CompanyTerm) => string) => [
     { key: 'indicators', feature: 'indicators' as CompanyFeature, label: 'Indicadores', hint: `Tus números, tu seguimiento y los retos de tu ${t('group')}`, path: APP_ROUTES.INDICATORS, Icon: ChartNoAxesColumnIcon },
-    { key: 'my-unit', feature: null, label: t('my_group'), hint: `Lo que logró cada ${t('member')} y lo que falta compartirle`, path: APP_ROUTES.MY_UNIT, Icon: UsersRoundIcon },
+    { key: 'my-unit', feature: null, label: t('my_group'), hint: `Lo que logró cada ${t('member')}, lo que falta compartirle y su foto`, path: APP_ROUTES.MY_UNIT, Icon: UsersRoundIcon },
 ]
 
 /** Sólo el plan Nacional: el seguimiento de las Directoras de su Área. */
@@ -133,6 +136,17 @@ const TopBar = ({ assistantOpen, onToggleAssistant }: Props) => {
                         })
                     if (!items.length && !extras.length) return null
                     if (items.length === 1 && !extras.length) return direct(items[0])
+                    /* Un grupo con una sola entrada (p. ej. Zermat: sólo Mi grupo) es un enlace directo, no un desplegable de uno */
+                    if (!items.length && extras.length === 1) {
+                        const only = extras[0]
+                        const activeOnly = location.pathname.includes(only.path)
+                        return (
+                            <Link key={only.key} to={only.path} className={cn(NAV_BUTTON, activeOnly && 'text-foreground')}>
+                                {only.label}
+                                {activeOnly && <ActiveBar />}
+                            </Link>
+                        )
+                    }
 
                     const active = items.some(isActive) || extras.some(extra => location.pathname.includes(extra.path))
                     return (

@@ -49,6 +49,10 @@ const chat = params.get('chat')
 if (chat === '1' || chat === '0') localStorage.setItem('eyplease:assistant-dock', chat === '1' ? 'open' : 'closed')
 // (por ventana, no en sessionStorage: hoy-ancho.html pone «antes» y «ahora» lado a lado y comparten almacenamiento)
 if (params.get('antes') === '1') Object.assign(window, { __hoyAntes: true })
+// Secciones sin piezas (…&vacias=birthdays): para ver Publicaciones como un 1 de mes
+const vacias = params.get('vacias')
+if (vacias !== null) sessionStorage.setItem('cuentas:vacias', vacias)
+else if (params.has('plan')) sessionStorage.removeItem('cuentas:vacias')
 const tema = params.get('tema')
 if (tema === 'light' || tema === 'dark') localStorage.setItem('vite-ui-theme', tema)
 // El registro empieza sin sesión y, al crear la cuenta, entra como consultora

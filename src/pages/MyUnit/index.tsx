@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Navigate } from 'react-router'
-import { PencilIcon, SearchIcon } from 'lucide-react'
+import { Navigate, useSearchParams } from 'react-router'
+import { SearchIcon } from 'lucide-react'
 
 import Modal from '@/components/common/Modal'
 import { APP_ROUTES } from '@/constants/app'
@@ -18,14 +18,22 @@ import InvitationsSection from './invitations/InvitationsSection'
 import { nicknameOf, shownName } from './names'
 import useUnitPeople from './useUnitPeople'
 import { useCompany } from '@/utils/company'
+import { PermissionKeys } from '@/interfaces/permissions'
+import useAuthStore from '@/store/auth'
+import { GalleryList } from '@/pages/Gallery'
+import PersonTools from './PersonTools'
+import useUnitDirectory from './useUnitDirectory'
 
 const TAG = 'inline-flex h-[22px] items-center rounded-full px-2.5 text-[10.5px] font-bold tracking-wide whitespace-nowrap'
 
-type Filter = 'all' | 'unsent' | 'no-photo'
+/* «Todas» es la lista entera con la foto de cada una (lo que era Galería, 1-dic-2026); las otras, quienes tienen
+   reconocimientos este mes */
+type Filter = 'all' | 'unsent' | 'no-photo' | 'directory'
 const FILTERS: Array<{ key: Filter, label: string }> = [
-    { key: 'all', label: 'Todas' },
+    { key: 'all', label: 'Este mes' },
     { key: 'unsent', label: 'Sin compartir' },
     { key: 'no-photo', label: 'Sin foto' },
+    { key: 'directory', label: 'Todas' },
 ]
 
 interface Person {
@@ -54,11 +62,17 @@ const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map(word
 const MyUnitPage = () => {
     const { can, t } = useCompany()
     const { sections, postsBySection, loading, patchPost } = useSectionPosts(MainPostSectionTypes.UNITY)
-    const [filter, setFilter] = useState<Filter>('all')
+    /* Las fotos (Galería) vienen con el plan: quien lo trae ve «Todas» y la foto en la ficha */
+    const withPhotos = useAuthStore(state => state.permissions.includes(PermissionKeys.GALLERY))
+    const [searchParams] = useSearchParams()
+    const [filter, setFilter] = useState<Filter>(() => withPhotos && searchParams.get('vista') === 'todas' ? 'directory' : 'all')
     const [search, setSearch] = useState('')
     const [openId, setOpenId] = useState<string | null>(null)
     const [editing, setEditing] = useState(false)
     const directory = useUnitPeople()
+    /* La foto de cada una, para su tarjeta y su ficha */
+    const photos = useUnitDirectory('unity', withPhotos)
+    const photoOf = useMemo(() => new Map((photos.data ?? []).map(item => [item.id, item.photo?.url ?? null])), [photos.data])
 
     const people = useMemo(() => {
         const nicknames = new Map((directory.data ?? []).map(item => [item.id, nicknameOf(item.nickname)]))
@@ -111,20 +125,33 @@ const MyUnitPage = () => {
             <header className="hoy-rise flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <p className="text-[10.5px] font-extrabold tracking-[.14em] text-[#6C47FF] uppercase dark:text-[#A894FF]">Mi negocio</p>
-                    <h1 className="hoy-title mt-1 text-[28px] leading-[1.1] font-extrabold tracking-tight">{t('my_group')} · <em>{people.length} con reconocimientos</em></h1>
-                    <p className="mt-1.5 max-w-[62ch] text-[13.5px] text-muted-foreground">
-                        Cada {t('member')}, lo que logró este mes y lo que todavía no le compartes.
-                        {unsentPeople > 0 && <> A <b className="text-foreground">{unsentPeople}</b> {unsentPeople === 1 ? 'le falta' : 'les falta'} recibir algo tuyo.</>}
-                    </p>
+                    {filter === 'directory' ? (
+                        <>
+                            <h1 className="hoy-title mt-1 text-[28px] leading-[1.1] font-extrabold tracking-tight">{t('my_group')} · <em>todas</em></h1>
+                            <p className="mt-1.5 max-w-[62ch] text-[13.5px] text-muted-foreground">
+                                {can('regenerate')
+                                    ? `La foto de cada ${t('member')}, que es la que sale en sus reconocimientos. Súbela una vez y se usa en todos sus diseños.`
+                                    : `La foto de cada ${t('member')}. Súbela una vez y la tenemos para sus piezas.`}
+                            </p>
+                        </>
+                    ) : (
+                        <>
+                            <h1 className="hoy-title mt-1 text-[28px] leading-[1.1] font-extrabold tracking-tight">{t('my_group')} · <em>{people.length} con reconocimientos</em></h1>
+                            <p className="mt-1.5 max-w-[62ch] text-[13.5px] text-muted-foreground">
+                                Cada {t('member')}, lo que logró este mes y lo que todavía no le compartes.
+                                {unsentPeople > 0 && <> A <b className="text-foreground">{unsentPeople}</b> {unsentPeople === 1 ? 'le falta' : 'les falta'} recibir algo tuyo.</>}
+                            </p>
+                        </>
+                    )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                    <label className="flex h-9 items-center gap-2 rounded-xl border border-border bg-card/60 px-3 text-[12.5px] focus-within:border-[#6C47FF]/50">
+                    {filter !== 'directory' && <label className="flex h-9 items-center gap-2 rounded-xl border border-border bg-card/60 px-3 text-[12.5px] focus-within:border-[#6C47FF]/50">
                         <SearchIcon className="size-[15px] text-muted-foreground" />
                         <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Buscar por nombre" className="w-36 bg-transparent outline-none placeholder:text-muted-foreground" />
-                    </label>
+                    </label>}
                     <div className="inline-flex rounded-xl bg-foreground/5 p-[3px]">
-                        {FILTERS.map(item => (
+                        {FILTERS.filter(item => item.key !== 'directory' || withPhotos).map(item => (
                             <button key={item.key} type="button" onClick={() => setFilter(item.key)} className={cn('h-[30px] cursor-pointer rounded-[9px] px-3 text-[12px] font-bold transition-colors', filter === item.key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
                                 {item.label}
                             </button>
@@ -136,7 +163,9 @@ const MyUnitPage = () => {
             {/* «Invitar con regalo»: sólo Directoras de paga (la API dice si aplica) */}
             <InvitationsSection />
 
-            {loading && !people.length ? (
+            {filter === 'directory' ? (
+                <GalleryList vendorRole="unity" memberLabel={t('member')} />
+            ) : loading && !people.length ? (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                     {Array.from({ length: 6 }, (_, index) => <span key={index} className="hoy-skel h-[92px] rounded-[20px]" />)}
                 </div>
@@ -154,7 +183,9 @@ const MyUnitPage = () => {
                             className="shell-glass hoy-rise flex cursor-pointer items-center gap-3 rounded-[20px] p-3.5 text-left transition-[transform,border-color] duration-300 hover:-translate-y-0.5 hover:border-[#6C47FF]/40"
                             style={{ '--i': Math.min(index, 14) } as React.CSSProperties}
                         >
-                            <span className="hoy-soft grid size-12 shrink-0 place-items-center rounded-2xl text-[14px] font-extrabold text-primary">{initials(person.name)}</span>
+                            {photoOf.get(person.id)
+                                ? <img src={photoOf.get(person.id) ?? ''} alt="" loading="lazy" className="size-12 shrink-0 rounded-2xl object-cover" />
+                                : <span className="hoy-soft grid size-12 shrink-0 place-items-center rounded-2xl text-[14px] font-extrabold text-primary">{initials(person.name)}</span>}
                             <span className="min-w-0 flex-1">
                                 {/* Con apodo: el apodo grande y su nombre completo chico debajo */}
                                 <b className="block truncate text-[13.5px] font-extrabold">{shownName(person.name, person.nickname)}</b>
@@ -175,14 +206,17 @@ const MyUnitPage = () => {
 
             <Modal open={!!opened} size="lg" title={opened ? shownName(opened.name, opened.nickname) : ''} description={opened ? `${opened.nickname ? `${titleCaseName(opened.name)} · ` : ''}${opened.pieces} ${opened.pieces === 1 ? 'pieza' : 'piezas'} este mes${opened.unsent ? ` · ${opened.unsent} sin compartir` : ' · todo compartido'}` : undefined} onOpenChange={open => { if (!open) { setOpenId(null); setEditing(false) } }}>
                 <div className="hoy-rail -mx-1 grid max-h-[70vh] grid-cols-1 gap-4 overflow-y-auto px-1 pb-1">
-                    {/* Corregir cómo se llama (p. ej. quitarle un primer nombre que no usa) sin escribirnos */}
-                    {opened?.type === 'sponsored' && (
+                    {/* Su foto y lo que antes se hacía en Galería; corregir cómo se llama (p. ej. quitarle un primer nombre
+                        que no usa) sin escribirnos */}
+                    {opened?.type === 'sponsored' && (withPhotos ? (
+                        <PersonTools person={opened} onEdit={() => setEditing(true)} onRemoved={() => setOpenId(null)} />
+                    ) : (
                         <div className="flex justify-end">
-                            <button type="button" onClick={() => setEditing(true)} className="flex h-8 cursor-pointer items-center gap-1.5 rounded-[11px] bg-foreground/5 px-3 text-[12px] font-bold transition-colors hover:bg-foreground/10 [&_svg]:size-[15px]">
-                                <PencilIcon /> Editar su apodo, nombre y sexo
+                            <button type="button" onClick={() => setEditing(true)} className="flex h-8 cursor-pointer items-center gap-1.5 rounded-[11px] bg-foreground/5 px-3 text-[12px] font-bold transition-colors hover:bg-foreground/10">
+                                Editar su apodo, nombre y sexo
                             </button>
                         </div>
-                    )}
+                    ))}
                     {openedGroups.map(group => <UnitGroupCard key={group.id} group={group} patchPost={patchPost} />)}
                 </div>
             </Modal>
