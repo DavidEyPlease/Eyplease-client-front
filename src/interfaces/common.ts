@@ -1,3 +1,4 @@
+import { Temporada } from './temporada'
 import { IAuthUser } from "./auth"
 import { PermissionKeys } from "./permissions"
 import { IPlan } from "./plans"
@@ -327,6 +328,8 @@ export interface GlobalUtilData {
         name: string
         slug: string
     }>
+    /** La temporada del año (Navidad, Año Nuevo…), la misma que recibe la app; null fuera de temporada */
+    temporada?: Temporada | null
 }
 
 interface MenuSubItem {

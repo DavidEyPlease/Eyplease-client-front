@@ -13,6 +13,8 @@
 //   ?registro=buenfin (&plan=elite|national en la liga real)  (el Buen Fin: Elite y Área a $659 sin prueba, Standard 6 meses a $99)
 //   ?registro=regalo&ir=/regalo/demo                       («Invitar con regalo»: la página del regalo; más casos en regalo-demo.ts)
 //   plan=elite&ir=/my-unit                                 (la Directora invita con regalo, una por una)
+//   …&nivel=4&fecha=2026-12-24 (&muestra=1)               (la temporada en la web: Navidad / Año Nuevo; ver temporada.html)
+//   …&ir=/auth/sign-in                                     (la pantalla de acceso, sin sesión: así se ve la puerta en temporada)
 // La API es de mentira (mock-api.ts): planes y catálogo copiados de producción, gente y piezas inventadas.
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, useLocation } from 'react-router'
@@ -20,10 +22,27 @@ import { BrowserRouter, useLocation } from 'react-router'
 import '../../index.css'
 import { SESSION_KEY } from '@/constants/app'
 import { calls, installMockApi, PLANS } from './mock-api'
+import { fijarFecha } from '../temporada/demo'
 
 const slug = (name: string) => name.replace(/^plan\s+/i, '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, '-')
 
 const params = new URLSearchParams(window.location.search)
+
+// La temporada (Navidad, Año Nuevo) en la web: SÓLO si se pide, para no meter la entrada animada en otras pruebas.
+//   …&nivel=4 (lo que manda la API en `web.nivel`; 0 = sin temporada) …&fecha=2026-12-24 (ser otro día)
+//   …&muestra=1 (la entrada y el mensaje salen cada vez, sin avisos encima ni el selector del simulador) · temporada.html
+const nivel = params.get('nivel')
+if (nivel !== null) sessionStorage.setItem('temporada:nivel', nivel)
+else if (params.has('plan')) sessionStorage.removeItem('temporada:nivel')
+fijarFecha(params.get('fecha'))
+const muestra = params.has('muestra')
+if (muestra) {
+    sessionStorage.setItem('temporada:entrada-siempre', '1')
+    sessionStorage.setItem('temporada:mensaje-siempre', '1')
+    for (const cuenta of ['DEMOTIENDA', 'ZM-DEMO']) for (const aviso of ['eyp:anuncio:boletin-interactivo:v1', 'eyp:anuncio:boletin-nacional:v1']) localStorage.setItem(`${aviso}:${cuenta}`, '1')
+}
+const tema = params.get('tema')
+if (tema === 'light' || tema === 'dark') localStorage.setItem('vite-ui-theme', tema)
 // El registro empieza sin sesión y, al crear la cuenta, entra como consultora
 const registro = params.has('registro')
 const wanted = params.get('plan') ?? (registro ? 'gratis-consultora' : null) ?? sessionStorage.getItem('cuentas:plan') ?? 'elite'
@@ -84,9 +103,12 @@ document.addEventListener('click', event => {
 
 // La sesión es de mentira y vive sólo en esta pestaña: MainLayout pide que exista la clave
 const hadSession = localStorage.getItem(SESSION_KEY)
-if (registro) { if (hadSession === 'simulador') localStorage.removeItem(SESSION_KEY) }
+const aLaPuerta = (params.get('ir') ?? '').startsWith('/auth/sign-in')
+if (aLaPuerta) sessionStorage.setItem('temporada:puerta', '1')
+else sessionStorage.removeItem('temporada:puerta')
+if (registro || aLaPuerta) { if (hadSession === 'simulador') localStorage.removeItem(SESSION_KEY) }
 else if (!hadSession) localStorage.setItem(SESSION_KEY, 'simulador')
-window.addEventListener('pagehide', () => { if (localStorage.getItem(SESSION_KEY) === 'simulador') localStorage.removeItem(SESSION_KEY) })
+window.addEventListener('pagehide', () => { if (!muestra && localStorage.getItem(SESSION_KEY) === 'simulador') localStorage.removeItem(SESSION_KEY) })
 
 // `?nuevo=0|1` elige el marco igual que en la web real (sólo para esta pestaña); aquí hay que
 // guardarlo a mano porque la dirección se reescribe abajo, antes de que `isNewShell()` llegue a leerla
@@ -140,8 +162,8 @@ import('../../App').then(({ default: App }) => {
     createRoot(document.getElementById('root')!).render(
         <BrowserRouter>
             <App />
-            <Switcher />
-            <BackToDemo />
+            {!muestra && <Switcher />}
+            {!muestra && <BackToDemo />}
         </BrowserRouter>,
     )
 })

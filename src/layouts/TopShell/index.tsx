@@ -9,6 +9,7 @@ import TopBar from './TopBar'
 import { APP_ROUTES } from '@/constants/app'
 import { featureForPath, useCompany } from '@/utils/company'
 import './shell.css'
+import { CapaTemporada } from '@/components/temporada/Adornos'
 
 const DOCK_KEY = 'eyplease:assistant-dock'
 
@@ -71,6 +72,7 @@ const TopShell = () => {
             </div>
 
             <LogoutDialog />
+            <CapaTemporada />
         </div>
     )
 }

@@ -12,6 +12,7 @@ import useAuthStore from '@/store/auth'
 import { queryKeys } from '@/utils/cache'
 import { CompanyFeature, CompanyTerm, useCompany } from '@/utils/company'
 import { useAssistantRequests } from './assistantBridge'
+import { ConGorro } from '@/components/temporada/Adornos'
 
 const ACTION = 'flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11.5px] font-semibold text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground'
 
@@ -138,7 +139,7 @@ const AssistantDock = ({ open, onOpenChange }: Props) => {
                 por ella, así el Asistente acompaña al hacer scroll en vez de irse con el contenido. */}
             <div className="shell-glass sticky top-[90px] flex h-[calc(100vh-110px)] flex-col overflow-hidden rounded-3xl">
                 <div className="flex shrink-0 items-center gap-3 border-b border-border px-3.5 py-3">
-                    <Orb className="size-[42px]" />
+                    <ConGorro orbe><Orb className="size-[42px]" /></ConGorro>
                     <div className="min-w-0 flex-1">
                         <b className="block text-[14.5px] font-extrabold">Asistente</b>
                         <small className="flex items-center gap-1.5 text-[11.5px] text-muted-foreground">

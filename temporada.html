@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es" translate="no">
+<head>
+<meta charset="UTF-8" />
+<title>La temporada en la web de clientas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="/favicon.ico" />
+<!-- SÓLO DEV (no entra en el build): la temporada (Navidad, Año Nuevo) en la web de clientas, sobre la web real con el
+     simulador de cuentas (cuentas.html …&nivel=&fecha=&muestra=1). Escritorio y celular, Mary Kay y Zermat, el día que
+     quieras «ser» y el nivel que manda la API (`web.nivel` en config/temporadas.php). -->
+<style>
+  :root { color-scheme: dark; --violeta: #6C47FF; --cian: #2CD4D9; --oro: #ffe08a; --rojo: #e23b4e; --texto: #E9E6FF; --suave: #A7A1D6; --linea: rgba(255,255,255,.1); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(1200px 600px at 10% -10%, rgba(108,71,255,.25), transparent 60%), radial-gradient(900px 500px at 100% 0%, rgba(226,59,78,.16), transparent 60%), #0B0A1A; color: var(--texto); font: 14px/1.45 "Outfit Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; min-height: 100vh; }
+  .envoltura { max-width: 1680px; margin: 0 auto; padding: 22px 24px 60px; }
+  header.cabeza { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
+  .titulo small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--oro); }
+  .titulo h1 { margin: 4px 0 0; font-size: 26px; line-height: 1.1; letter-spacing: -.02em; }
+  .titulo p { margin: 6px 0 0; color: var(--suave); max-width: 760px; }
+  .nota { font-size: 12px; color: var(--suave); }
+
+  /* Controles */
+  .controles { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 14px; padding: 10px 14px; border: 1px solid var(--linea); border-radius: 16px; background: rgba(255,255,255,.03); }
+  .grupo { display: flex; align-items: center; gap: 6px; }
+  .grupo > span { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--suave); margin-right: 2px; }
+  .grupo button, .accion { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--linea); background: rgba(255,255,255,.05); color: inherit; font: inherit; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+  .grupo button[aria-pressed="true"] { background: var(--violeta); border-color: var(--violeta); }
+  .accion { margin-left: auto; background: rgba(255,224,138,.12); border-color: rgba(255,224,138,.35); color: var(--oro); }
+  .dia-nota { font-size: 12px; color: var(--oro); }
+
+  /* Vistas */
+  .vistas { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; margin-top: 16px; align-items: start; }
+  .vista h3 { margin: 0 0 8px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--suave); }
+  .escritorio { position: relative; width: 100%; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 30px 70px -40px #000, 0 0 0 1px var(--linea); }
+  .escritorio .barra-nav { height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 12px; background: #1B1930; }
+  .escritorio .barra-nav i { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; } .escritorio .barra-nav i:nth-child(2) { background: #febc2e; } .escritorio .barra-nav i:nth-child(3) { background: #28c840; }
+  .escritorio .barra-nav span { margin-left: 10px; flex: 1; height: 18px; border-radius: 6px; background: rgba(255,255,255,.08); font-size: 11px; line-height: 18px; padding-left: 10px; color: var(--suave); }
+  .escritorio .marco { position: relative; overflow: hidden; }
+  .escritorio iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; background: #F3F2FA; }
+  .telefono { width: 336px; padding: 10px; border-radius: 48px; background: #1B1930; box-shadow: 0 30px 80px -30px #000, inset 0 0 0 2px rgba(255,255,255,.08); }
+  .telefono .pantalla { position: relative; width: 316px; height: 684px; border-radius: 38px; overflow: hidden; background: #F3F2FA; }
+  .telefono iframe { position: absolute; top: 0; left: 0; width: 390px; height: 844px; border: 0; transform: scale(.8103); transform-origin: 0 0; }
+
+  /* Qué lleva */
+  .ficha { margin-top: 18px; display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 14px; }
+  .caja { border: 1px solid var(--linea); border-radius: 18px; padding: 14px 16px; background: rgba(255,255,255,.035); }
+  .caja h4 { margin: 0 0 8px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--suave); }
+  .caja ul { margin: 0; padding-left: 18px; } .caja li { margin: 4px 0; }
+  .caja.pros h4 { color: #6ee7a8; } .caja.contras h4 { color: #ff9aa6; }
+  .caja .tiempo { margin-top: 10px; font-size: 12.5px; color: var(--oro); }
+
+  .seccion { margin-top: 26px; }
+  .seccion h2 { font-size: 18px; margin: 0 0 10px; }
+  .apagado { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .apagado .caja p { margin: 0; color: #d9d5f5; }
+  .apagado .caja b { color: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+  th { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--suave); }
+  td.si { color: #6ee7a8; font-weight: 700; } td.no { color: rgba(255,255,255,.28); }
+  code { font-size: 12px; background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 6px; }
+  @media (max-width: 1180px) { .vistas { grid-template-columns: 1fr; } .ficha, .apagado { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="envoltura">
+  <header class="cabeza">
+    <div class="titulo">
+      <small>Web de clientas · Navidad y Año Nuevo 2026</small>
+      <h1>Navidad y Año Nuevo en la web: portada y gran entrada</h1>
+      <p>Es la web real con cuentas de ejemplo (nada se guarda), ya con lo que elegiste: la portada navideña en Hoy, la pantalla de acceso vestida y la entrada animada una vez al día. Usa los mismos dibujos, colores y fechas que la app.</p>
+    </div>
+    <div class="nota">Elige empresa y el día que quieres «ser».<br />Puedes mover y tocar dentro de las pantallas<br />(toca el arbolito).</div>
+  </header>
+
+  <div class="controles">
+    <div class="grupo" data-grupo="plan"><span>Empresa</span><button data-v="elite">Mary Kay</button><button data-v="zermat">Zermat</button></div>
+    <div class="grupo" data-grupo="fecha"><span>Día</span><button data-v="2026-12-01">1 dic</button><button data-v="2026-12-24">24 dic</button><button data-v="2026-12-28">28 dic</button><button data-v="2027-01-07">7 ene</button></div>
+    <div class="grupo" data-grupo="pantalla"><span>Pantalla</span><button data-v="hoy">Hoy</button><button data-v="acceso">Acceso</button></div>
+    <div class="grupo" data-grupo="tema"><span>Apariencia</span><button data-v="light">Día</button><button data-v="dark">Noche</button></div>
+    <div class="grupo" data-grupo="nivel" title="Lo manda la API (web.nivel). Para bajarle sin tocar la web."><span>Nivel</span><button data-v="4">Completa</button><button data-v="3">Sin entrada</button><button data-v="1">Sólo detalles</button></div>
+    <span class="dia-nota" id="diaNota"></span>
+    <button class="accion" id="recargar" title="Vuelve a cargar las dos pantallas (para ver otra vez la entrada o el mensaje)">↻ Volver a cargar</button>
+  </div>
+
+  <div class="vistas">
+    <div class="vista">
+      <h3>Escritorio · 1440 × 900</h3>
+      <div class="escritorio"><div class="barra-nav"><i></i><i></i><i></i><span>app.eyplease.com.mx</span></div><div class="marco" id="marcoEscritorio"><iframe id="escritorio" title="Escritorio"></iframe></div></div>
+    </div>
+    <div class="vista">
+      <h3>Celular · 390 × 844</h3>
+      <div class="telefono"><div class="pantalla"><iframe id="celular" title="Celular"></iframe></div></div>
+    </div>
+  </div>
+
+  <div class="ficha" id="ficha"></div>
+
+  <section class="seccion">
+    <h2>Se prende y se apaga sola</h2>
+    <div class="apagado">
+      <div class="caja"><h4>Las fechas viven en la API, no en la web</h4><p>La web lee la misma «temporada» que la app ya recibe del servidor: <b>Navidad del 1 al 25 de diciembre</b> y <b>Año Nuevo del 26 de diciembre al 6 de enero</b>. La web sólo trae los lugares donde van los adornos; qué se pone y cuándo lo manda el servidor.</p></div>
+      <div class="caja"><h4>Cambia y se quita sola</h4><p>El <b>26 de diciembre</b> pasa sola a Año Nuevo (prueba «28 dic») y el <b>7 de enero</b> la web vuelve a ser la de siempre (prueba «7 ene»). No hay que subir nada para quitarla. Las fechas se repiten cada año: el 1 de diciembre de 2027 vuelve sola.</p></div>
+      <div class="caja"><h4>Apagarla antes, o bajarle</h4><p>Un interruptor en el servidor la apaga en app y web al momento (<code>TEMPORADAS_ACTIVAS=false</code>). Qué tanto se viste la web también lo dice el servidor: si la entrada o la nieve molestan, se le baja (prueba «Nivel») sin tocar la web.</p></div>
+    </div>
+  </section>
+
+  <p class="nota" style="margin-top:18px">En Zermat se ve igual: su portal usa el mismo marco de Eyplease+ y sólo cambian sus palabras («grupo» en vez de «unidad»).</p>
+</div>
+
+<script>
+  const LLEVA = {
+    lleva: ['Guirnalda de luces bajo la barra de arriba que se enciende foco por foco y se mece al pasar el mouse', 'Gorrito en tu foto y en el Asistente; nieve sobre la barra y el fondo en tonos de temporada', 'En Hoy, el saludo como portada de noche: arbolito que titila (tócalo: suelta destellos), nieve y los días que faltan en fichas grandes', 'La primera vez del día, 3 segundos de entrada: la esfera con el logo, las luces y «Felices fiestas, Mariana» (se salta con un clic o Esc)', 'La pantalla de acceso vestida: guirnalda, nieve, «Felices fiestas · faltan 24 días» y el gorrito', 'Desde el 24, el mensaje de Navidad; desde el 31, el de Año Nuevo (los mismos de la app)'],
+    ano: ['El 26 de diciembre cambia sola: guirnalda de estrellas, gorrito de fiesta, confeti, fuegos artificiales y dorado', 'La cuenta regresiva pasa a «días para 2027» y después al Día de Reyes'],
+    cuidado: ['Si alguien pide «menos movimiento» en su compu, nada cae ni se mece y la entrada es un fundido corto', 'Nada de esto se toca ni tapa botones: los clics pasan', 'La entrada sale sólo una vez al día en cada navegador'],
+  }
+  const DIAS = { '2026-12-01': 'Navidad: faltan 24 días', '2026-12-24': 'Nochebuena: sale el mensaje de Navidad', '2026-12-28': 'Ya cambió sola a Año Nuevo', '2027-01-07': 'Ya se apagó sola: la web de siempre' }
+
+  const guardado = JSON.parse(sessionStorage.getItem('temporada:estado') || 'null')
+  const estado = Object.assign({ nivel: '4', plan: 'elite', fecha: '2026-12-01', pantalla: 'hoy', tema: 'light' }, guardado || {})
+  const params = new URLSearchParams(location.search)
+  for (const k of Object.keys(estado)) if (params.has(k)) estado[k] = params.get(k)
+
+  const $ = id => document.getElementById(id)
+  const escritorio = $('escritorio'), celular = $('celular')
+
+  $('ficha').innerHTML = `
+    <div class="caja"><h4>Qué lleva</h4><ul>${LLEVA.lleva.map(x => `<li>${x}</li>`).join('')}</ul></div>
+    <div class="caja pros"><h4>En Año Nuevo</h4><ul>${LLEVA.ano.map(x => `<li>${x}</li>`).join('')}</ul></div>
+    <div class="caja"><h4>Cuidados</h4><ul>${LLEVA.cuidado.map(x => `<li>${x}</li>`).join('')}</ul></div>`
+
+  const ajustarEscritorio = () => {
+    const ancho = $('marcoEscritorio').clientWidth
+    const escala = ancho / 1440
+    escritorio.style.transform = `scale(${escala})`
+    $('marcoEscritorio').style.height = `${900 * escala}px`
+  }
+  new ResizeObserver(ajustarEscritorio).observe($('marcoEscritorio'))
+
+  const cargar = () => {
+    sessionStorage.setItem('temporada:estado', JSON.stringify(estado))
+    const q = new URLSearchParams({ plan: estado.plan, nivel: estado.nivel, fecha: estado.fecha, tema: estado.tema, muestra: '1' })
+    if (estado.pantalla === 'acceso') q.set('ir', '/auth/sign-in')
+    const src = `/cuentas.html?${q}&t=${Date.now()}`
+    escritorio.src = src
+    celular.src = src + '&c=1'
+    document.querySelectorAll('.grupo').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === estado[g.dataset.grupo]))))
+    $('diaNota').textContent = DIAS[estado.fecha] || ''
+    history.replaceState(null, '', `?plan=${estado.plan}&fecha=${estado.fecha}&pantalla=${estado.pantalla}&tema=${estado.tema}&nivel=${estado.nivel}`)
+  }
+
+  document.querySelectorAll('.grupo').forEach(g => g.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { estado[g.dataset.grupo] = b.dataset.v; cargar() })))
+  $('recargar').addEventListener('click', cargar)
+  cargar()
+  ajustarEscritorio()
+</script>
+</body>
+</html>

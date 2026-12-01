@@ -24,6 +24,7 @@ import ThemeModeSelector from './ThemeModeSelector'
 import { strategyLinks, useStrategyAccess } from '@/pages/Estrategia/feature'
 import { planConMisDirectoras } from '@/pages/MyDirectors/useAreaDirectors'
 import { CompanyFeature, CompanyTerm, useCompany } from '@/utils/company'
+import { ConGorro, GuirnaldaBarra } from '@/components/temporada/Adornos'
 
 /**
  * Cómo se reparte el menú de siempre en la barra. NO inventa entradas: agrupa las que ya
@@ -103,7 +104,7 @@ const TopBar = ({ assistantOpen, onToggleAssistant }: Props) => {
     )
 
     return (
-        <header className="shell-glass sticky top-3 z-40 mx-auto mt-3 flex h-[62px] w-[min(1500px,calc(100%-28px))] items-center gap-1.5 rounded-[20px] pr-2.5 pl-3.5">
+        <header className="shell-glass t-barra sticky top-3 z-40 mx-auto mt-3 flex h-[62px] w-[min(1500px,calc(100%-28px))] items-center gap-1.5 rounded-[20px] pr-2.5 pl-3.5">
             <Link to={APP_ROUTES.HOME.INITIAL} className="flex items-center gap-2.5 pr-2.5">
                 <span className="shell-grad shell-mark grid size-9 place-items-center rounded-xl shadow-[0_8px_18px_-8px_rgba(108,71,255,.9)]">
                     <img src="/images/isotipo-blanco.png" alt="" className="relative z-[1] w-[21px]" />
@@ -194,7 +195,7 @@ const TopBar = ({ assistantOpen, onToggleAssistant }: Props) => {
 
                 <DropdownMenu>
                     <DropdownMenuTrigger className="group ml-1 flex cursor-pointer items-center gap-2 rounded-[14px] py-1 pr-2 pl-1 outline-none transition-colors hover:bg-foreground/5 data-[state=open]:bg-foreground/5">
-                        {user && <LoggedUserAvatar user={user} />}
+                                {user && <ConGorro><LoggedUserAvatar user={user} /></ConGorro>}
                         <span className="hidden text-left leading-tight whitespace-nowrap sm:block">
                             <b className="block max-w-[140px] truncate text-[12.5px] font-bold">{user?.name}</b>
                             <small className="block text-[10.5px] text-muted-foreground">{user?.account}</small>
@@ -227,6 +228,7 @@ const TopBar = ({ assistantOpen, onToggleAssistant }: Props) => {
                     </DropdownMenuContent>
                 </DropdownMenu>
             </div>
+            <GuirnaldaBarra />
         </header>
     )
 }

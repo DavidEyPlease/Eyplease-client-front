@@ -3,6 +3,7 @@
 // producción (19-sep-2026); la gente y las piezas son inventadas. No entra en el build.
 import plans from './planes.json'
 import utilData from './util-data.json'
+import { temporadaDemo } from '../temporada/demo'
 import { boletinDinamicoDemo } from './boletin-dinamico-demo'
 // las cifras de un área real con la gente inventada y sin fotos (Boletin-Interactivo/nacional-p9)
 import boletinNacionalDemo from './boletin-nacional-demo.json'
@@ -798,7 +799,7 @@ export const installMockApi = (plan: DemoPlan, role: 'director' | 'consultant', 
             await new Promise(resolve => setTimeout(resolve, 300))
             response = respond(termsFor())
         }
-        else if (path === '/me') response = registrada
+        else if (path === '/me') response = registrada && sessionStorage.getItem('temporada:puerta') !== '1'
             ? respond({ ...userFor(actual, role, rank), terms: termsFor(), ...(giftTrial ? { trial_ends_at: giftTrial, on_trial: true } : {}) })
             : new Response(JSON.stringify({ success: false, data: null, message: 'Unauthenticated.' }), { status: 401, headers: { 'Content-Type': 'application/json' } })
         else if (path === '/sign-up/validate-email' || path === '/sign-up/validate-username') response = respond(null)
@@ -829,7 +830,9 @@ export const installMockApi = (plan: DemoPlan, role: 'director' | 'consultant', 
             response = respond({ token: 'simulador', account: numeroDe(destino, role), country: CUENTAS.find(c => c.id === destino)?.country ?? 'MEX' })
         }
         // Zermat: la API manda util-data filtrado por su empresa (sólo su plan, sin preguntas, plantillas ni categorías)
-        else if (path === '/util-data') response = respond(isZermat(plan) ? { ...utilData, plans: [], templates: [], faqs: [], task_categories: [], training_categories: [] } : utilData)
+        else if (path === '/util-data') response = respond({ ...(isZermat(plan) ? { ...utilData, plans: [], templates: [], faqs: [], task_categories: [], training_categories: [] } : utilData), temporada: temporadaDemo(Number(sessionStorage.getItem('temporada:nivel') ?? 0)) })
+        // La temporada sin sesión, para la pantalla de acceso (en la API sería una ruta pública nueva)
+        else if (path === '/temporada') response = respond(temporadaDemo(Number(sessionStorage.getItem('temporada:nivel') ?? 0)))
         else if (path === '/billing/overview') response = respond(billingFor(plan, scenario))
         else if (path === '/billing/payments') response = respond(page(paymentsFor(plan, scenario)))
         /* Subir comprobante: el mes queda en revisión (cubierto), como en la API */

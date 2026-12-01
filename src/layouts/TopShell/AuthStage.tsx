@@ -1,4 +1,6 @@
 import './shell.css'
+import { Nevada } from '@/components/temporada/Adornos'
+import { cuentaDeHoy, nivelDe, tipoDe, useTemporadaPublica } from '@/components/temporada/useTemporada'
 
 export const Orb = ({ className }: { className: string }) => (
     <span className={`shell-grad shell-orb grid shrink-0 place-items-center rounded-full ${className}`}>
@@ -50,9 +52,22 @@ export const Preview = () => (
  * «Mary Kay» ni «Unidad» en la puerta, porque por aquí también entrarán consultoras y, más
  * adelante, otras empresas.
  */
-const AuthStage = ({ children }: { children: React.ReactNode }) => (
-    <div className="auth-stage relative grid min-h-screen overflow-hidden lg:grid-cols-[1.1fr_1fr]">
+const AuthStage = ({ children }: { children: React.ReactNode }) => {
+    // En temporada (nivel 3+ de la web) la puerta también se viste: la pide sin sesión a la API
+    const temporada = useTemporadaPublica()
+    const vestida = temporada && nivelDe(temporada) >= 3 ? temporada : null
+    const tipo = vestida ? tipoDe(vestida) : ''
+    const cuenta = cuentaDeHoy(vestida)
+    const vars = vestida ? {
+        '--t-cuenta': vestida.colores?.cuenta || vestida.colores?.fuerte || '#b3122e',
+        '--t-fuerte': vestida.colores?.fuerte || '#b3122e',
+        '--t-barra-img': vestida.adornos?.barra ? `url("${vestida.adornos.barra}")` : 'none',
+    } as React.CSSProperties : undefined
+    return (
+    <div className={`auth-stage relative grid min-h-screen overflow-hidden lg:grid-cols-[1.1fr_1fr] ${vestida ? `t-puerta t-${tipo}` : ''}`} style={vars}>
         <div className="shell-backdrop"><i className="shell-blob a" /><i className="shell-blob b" /><i className="shell-blob c" /></div>
+        {vestida?.adornos?.cabecera && <div aria-hidden className="t-guirnalda-puerta" style={{ backgroundImage: `url("${vestida.adornos.cabecera}")` }} />}
+        {vestida && <Nevada temporada={vestida} style={{ position: 'absolute', zIndex: 2 }} />}
 
         <aside className="relative z-[1] hidden flex-col justify-center px-[clamp(40px,6vw,96px)] py-12 lg:flex">
             <div className="flex items-center gap-3">
@@ -62,7 +77,13 @@ const AuthStage = ({ children }: { children: React.ReactNode }) => (
                 <span className="text-[19px] font-extrabold tracking-tight text-white">eyplease<span className="text-[#2CD4D9]">+</span></span>
             </div>
 
-            <h1 className="auth-rise mt-9 max-w-[460px] text-[42px] leading-[1.05] font-extrabold tracking-[-.03em] text-white" style={{ '--i': 1 } as React.CSSProperties}>
+            {vestida && (
+                <span className="t-saludo-puerta auth-rise" style={{ '--i': 0 } as React.CSSProperties}>
+                    {cuenta?.icono && <img src={cuenta.icono} alt="" />}
+                    {vestida.saludo}{cuenta && cuenta.faltan > 0 ? ` · faltan ${cuenta.faltan} días ${cuenta.antes}` : ''}
+                </span>
+            )}
+            <h1 className={`auth-rise ${vestida ? 'mt-4' : 'mt-9'} max-w-[460px] text-[42px] leading-[1.05] font-extrabold tracking-[-.03em] text-white`} style={{ '--i': 1 } as React.CSSProperties}>
                 Tu negocio, <span className="bg-gradient-to-r from-white to-[#9DF3F5] bg-clip-text text-transparent">al día.</span>
             </h1>
             <p className="auth-rise mt-3.5 max-w-[420px] text-[15.5px] leading-relaxed font-medium text-white/75" style={{ '--i': 2 } as React.CSSProperties}>
@@ -72,15 +93,25 @@ const AuthStage = ({ children }: { children: React.ReactNode }) => (
             <Preview />
         </aside>
 
-        <main className="relative z-[1] flex items-center justify-center px-5 py-10">
+        <main className="relative z-[1] flex flex-col items-center justify-center px-5 py-10">
+            {vestida && (
+                <span className="t-saludo-puerta !mt-0 mb-5 !self-center lg:!hidden">
+                    {cuenta?.icono && <img src={cuenta.icono} alt="" />}
+                    {vestida.saludo}{cuenta && cuenta.faltan > 0 ? ` · faltan ${cuenta.faltan} días ${cuenta.antes}` : ''}
+                </span>
+            )}
             <div className="auth-rise auth-card w-full max-w-[420px] rounded-[28px] px-7 py-9 text-center sm:px-9" style={{ '--i': 2 } as React.CSSProperties}>
-                <Orb className="mx-auto mb-5 size-[60px]" />
+                <span className="relative mx-auto mb-5 block w-fit">
+                    <Orb className="size-[60px]" />
+                    {vestida?.adornos?.asistente && <img src={vestida.adornos.asistente} alt="" aria-hidden className="pointer-events-none absolute -top-4 -right-4 w-9 rotate-[18deg] drop-shadow-[0_2px_3px_rgba(40,20,60,.3)]" />}
+                </span>
                 {children}
             </div>
         </main>
 
         <p className="absolute bottom-5 left-0 z-[1] w-full text-center text-[11px] font-semibold tracking-wide text-white/45 lg:left-[clamp(40px,6vw,96px)] lg:w-auto lg:text-left">Eyplease+</p>
     </div>
-)
+    )
+}
 
 export default AuthStage

@@ -11,6 +11,8 @@ import useUnitToday from './hooks/useUnitToday'
 import { useStrategyAccess } from '@/pages/Estrategia/feature'
 import StrategyHoyCard from '@/pages/Estrategia/components/StrategyHoyCard'
 import './hoy.css'
+import { CuentaRegresiva, PortadaTemporada, useFechaDeTemporada } from '@/components/temporada/Adornos'
+import useTemporada, { nivelDe } from '@/components/temporada/useTemporada'
 
 /**
  * Hoy: la portada del rediseño, con la misma organización que el Hoy de la app. Arriba lo
@@ -32,6 +34,19 @@ const HoyPage = () => {
     const todayPieces = feed.todayGroups.reduce((sum, group) => sum + group.pieces.length, 0)
     const waiting = feed.groups.reduce((sum, group) => sum + group.pieces.length - group.shared, 0)
 
+    // La temporada (Navidad, Año Nuevo): la fecha con su saludo, o (nivel 3+) el saludo entero vestido de portada
+    const fechaHoy = new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })
+    const fecha = useFechaDeTemporada(fechaHoy)
+    const conPortada = nivelDe(useTemporada()) >= 3
+    const resumen = !feed.loading && feed.groups.length > 0 ? (
+        <>
+            {todayPieces === 0
+                ? 'Hoy no hay piezas nuevas'
+                : `${todayPieces} ${todayPieces === 1 ? 'pieza nueva' : 'piezas nuevas'} hoy`}
+            {waiting > 0 && ` y ${waiting} esperando a que ${waiting === 1 ? 'la' : 'las'} compartas`}.
+        </>
+    ) : null
+
     const onPickSection = (section: string) => {
         setChip(section)
         feedRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -42,19 +57,19 @@ const HoyPage = () => {
            luego el seguimiento en compacto y después el feed: lo primero que se lee es qué pasó hoy. */
         <div className="hoy-page grid grid-cols-1 items-start gap-x-[18px] gap-y-4 [grid-template-areas:'head'_'rail'_'body'] xl:grid-cols-[280px_minmax(0,1fr)] xl:grid-rows-[auto_1fr] xl:[grid-template-areas:'rail_head'_'rail_body']">
             <header className="hoy-rise mx-auto w-full max-w-(--hoy-col) [grid-area:head]">
-                <p className="text-[10.5px] font-extrabold tracking-[.14em] text-[#6C47FF] uppercase dark:text-[#A894FF]">
-                    {new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })}
-                </p>
-                <h1 className="hoy-title mt-1 text-[28px] leading-[1.1] font-extrabold tracking-tight">
-                    {firstName ? `Hola, ${firstName}.` : 'Hola.'} <em>Esto pasó hoy.</em>
-                </h1>
-                {!feed.loading && feed.groups.length > 0 && (
-                    <p className="mt-1.5 text-[13.5px] text-muted-foreground">
-                        {todayPieces === 0
-                            ? 'Hoy no hay piezas nuevas'
-                            : `${todayPieces} ${todayPieces === 1 ? 'pieza nueva' : 'piezas nuevas'} hoy`}
-                        {waiting > 0 && ` y ${waiting} esperando a que ${waiting === 1 ? 'la' : 'las'} compartas`}.
-                    </p>
+                {conPortada ? (
+                    <PortadaTemporada fecha={fechaHoy} nombre={firstName} sub={resumen} />
+                ) : (
+                    <>
+                        <p className={`text-[10.5px] font-extrabold tracking-[.14em] text-[#6C47FF] uppercase dark:text-[#A894FF] ${fecha.clase}`}>
+                            {fecha.texto}
+                        </p>
+                        <h1 className="hoy-title mt-1 text-[28px] leading-[1.1] font-extrabold tracking-tight">
+                            {firstName ? `Hola, ${firstName}.` : 'Hola.'} <em>Esto pasó hoy.</em>
+                        </h1>
+                        {resumen && <p className="mt-1.5 text-[13.5px] text-muted-foreground">{resumen}</p>}
+                        <CuentaRegresiva />
+                    </>
                 )}
             </header>
 
