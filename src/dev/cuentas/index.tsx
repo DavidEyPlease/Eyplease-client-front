@@ -49,6 +49,9 @@ const chat = params.get('chat')
 if (chat === '1' || chat === '0') localStorage.setItem('eyplease:assistant-dock', chat === '1' ? 'open' : 'closed')
 // (por ventana, no en sessionStorage: hoy-ancho.html pone «antes» y «ahora» lado a lado y comparten almacenamiento)
 if (params.get('antes') === '1') Object.assign(window, { __hoyAntes: true })
+// La pieza sin foto (sin-foto.html, …&sinfoto=a|b): el aviso en la esquina (A) o debajo (B); la 1.ª de cada sección sale sin foto
+const sinFotoParam = params.get('sinfoto')
+if (sinFotoParam === 'a' || sinFotoParam === 'b') Object.assign(window, { __sinFoto: sinFotoParam })
 // Secciones sin piezas (…&vacias=birthdays): para ver Publicaciones como un 1 de mes
 const vacias = params.get('vacias')
 if (vacias !== null) sessionStorage.setItem('cuentas:vacias', vacias)

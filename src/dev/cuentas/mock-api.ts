@@ -20,11 +20,14 @@ const iso = (daysAgo = 0) => new Date(now.getTime() - daysAgo * 86400000).toISOS
 const month = (back = 0) => { const d = new Date(now.getFullYear(), now.getMonth() - back, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01` }
 
 /** Pieza de ejemplo: un SVG con el nombre de la sección y de la persona, en la proporción del artefacto. */
-const piece = (title: string, subtitle: string, hue: number, ratio: '4:5' | '1:1' | '9:16' = '4:5') => {
+const piece = (title: string, subtitle: string, hue: number, ratio: '4:5' | '1:1' | '9:16' = '4:5', avatar = false) => {
     const h = ratio === '4:5' ? 1350 : ratio === '1:1' ? 1080 : 1920
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 ${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue},70%,45%)"/><stop offset="1" stop-color="hsl(${(hue + 60) % 360},75%,30%)"/></linearGradient></defs><rect width="1080" height="${h}" fill="url(#g)"/><circle cx="540" cy="${h * 0.36}" r="200" fill="rgba(255,255,255,.18)"/><text x="540" y="${h * 0.64}" font-family="Inter,Arial" font-size="74" font-weight="800" fill="#fff" text-anchor="middle">${title}</text><text x="540" y="${h * 0.64 + 86}" font-family="Inter,Arial" font-size="44" fill="rgba(255,255,255,.85)" text-anchor="middle">${subtitle}</text><text x="540" y="${h - 60}" font-family="Inter,Arial" font-size="30" fill="rgba(255,255,255,.6)" text-anchor="middle">PIEZA DE EJEMPLO</text></svg>`
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 ${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue},70%,45%)"/><stop offset="1" stop-color="hsl(${(hue + 60) % 360},75%,30%)"/></linearGradient></defs><rect width="1080" height="${h}" fill="url(#g)"/><circle cx="540" cy="${h * 0.36}" r="200" fill="rgba(255,255,255,.18)"/>${avatar ? `<clipPath id="c"><circle cx="540" cy="${h * 0.36}" r="200"/></clipPath><g clip-path="url(#c)" fill="rgba(255,255,255,.5)"><circle cx="540" cy="${h * 0.36 - 45}" r="80"/><ellipse cx="540" cy="${h * 0.36 + 175}" rx="155" ry="125"/></g>` : ''}<text x="540" y="${h * 0.64}" font-family="Inter,Arial" font-size="74" font-weight="800" fill="#fff" text-anchor="middle">${title}</text><text x="540" y="${h * 0.64 + 86}" font-family="Inter,Arial" font-size="44" fill="rgba(255,255,255,.85)" text-anchor="middle">${subtitle}</text><text x="540" y="${h - 60}" font-family="Inter,Arial" font-size="30" fill="rgba(255,255,255,.6)" text-anchor="middle">PIEZA DE EJEMPLO</text></svg>`
     return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
 }
+
+/** Quién no tiene foto (sale con el avatar): la 2.ª de cada sección; en sin-foto.html (…&sinfoto=a|b) la 1.ª, para verla al entrar */
+const sinFoto = (index: number) => index === ((window as { __sinFoto?: string }).__sinFoto ? 0 : 1)
 
 const file = (id: string, url: string, assetType: string | null = 'image') => ({ id, url, uri: `demo/${id}.svg`, name: `${id}.svg`, ext: 'svg', type: 'post', template_asset_type: assetType })
 
@@ -63,10 +66,10 @@ const postsFor = (plan: DemoPlan, section: string): unknown[] => {
             id: `post-${section}-${index}`,
             created_at: iso(index < 3 ? 0 : 2),
             shared_at: index === 2 ? iso(0) : null,
-            has_photo: section.startsWith('zermat_') ? undefined : index !== 1,
+            has_photo: section.startsWith('zermat_') ? undefined : !sinFoto(index),
             files: [
-                file(`post-${section}-${index}`, piece(label, name, hue)),
-                file(`post-${section}-${index}-sq`, piece(label, name, hue, '1:1'), 'image_square'),
+                file(`post-${section}-${index}`, piece(label, name, hue, '4:5', sinFoto(index))),
+                file(`post-${section}-${index}-sq`, piece(label, name, hue, '1:1', sinFoto(index)), 'image_square'),
                 { ...file(`post-${section}-${index}-video`, '/src/dev/cuentas/demo-video.mp4', 'video'), name: 'demo-video.mp4', ext: 'mp4', uri: 'demo/demo-video.mp4' },
             ],
             newsletter_date: month(0),
@@ -112,8 +115,8 @@ const postsFor = (plan: DemoPlan, section: string): unknown[] => {
         id: `post-${section}-${index}`,
         created_at: iso(3),
         shared_at: index === 2 ? iso(1) : null,
-        has_photo: index !== 1,
-        files: [file(`post-${section}-${index}`, piece(label, name, hue))],
+        has_photo: !sinFoto(index),
+        files: [file(`post-${section}-${index}`, piece(label, name, hue, '4:5', sinFoto(index)))],
         newsletter_date: month(1),
         live_event_at: null,
     }))
