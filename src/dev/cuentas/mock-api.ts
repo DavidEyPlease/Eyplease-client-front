@@ -26,8 +26,8 @@ const piece = (title: string, subtitle: string, hue: number, ratio: '4:5' | '1:1
     return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
 }
 
-/** Quién no tiene foto (sale con el avatar): la 2.ª de cada sección; en sin-foto.html (…&sinfoto=a|b) la 1.ª, para verla al entrar */
-const sinFoto = (index: number) => index === ((window as { __sinFoto?: string }).__sinFoto ? 0 : 1)
+/** Quién no tiene foto (sale con el avatar): la 2.ª de cada sección; en sin-foto.html (…&sinfoto=1) la 1.ª, para verla al entrar */
+const sinFoto = (index: number) => index === ((window as { __sinFoto?: boolean }).__sinFoto ? 0 : 1)
 
 const file = (id: string, url: string, assetType: string | null = 'image') => ({ id, url, uri: `demo/${id}.svg`, name: `${id}.svg`, ext: 'svg', type: 'post', template_asset_type: assetType })
 

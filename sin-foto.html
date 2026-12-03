@@ -2,11 +2,11 @@
 <html lang="es" translate="no">
 <head>
 <meta charset="UTF-8" />
-<title>La pieza sin foto, sin taparla · 2 opciones</title>
+<title>La pieza sin foto, sin taparla · la A</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="icon" href="/favicon.ico" />
 <!-- SÓLO DEV (no entra en el build): la pieza sin foto en Hoy y Mi unidad, ya sin el velo que la tapaba (2-dic-2026).
-     Dos formas de dejar «Falta su foto · Cargar foto» a la vista: A en la esquina de la pieza, B debajo de ella. -->
+     «Falta su foto · Cargar foto» en la esquina de la pieza: de dos opciones David eligió la A (3-dic-2026). -->
 <style>
   :root { color-scheme: dark; --violeta: #6C47FF; --oro: #ffe08a; --texto: #E9E6FF; --suave: #A7A1D6; --linea: rgba(255,255,255,.1); }
   * { box-sizing: border-box; }
@@ -15,18 +15,6 @@
   .titulo small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--oro); }
   .titulo h1 { margin: 4px 0 0; font-size: 26px; line-height: 1.1; letter-spacing: -.02em; }
   .titulo p { margin: 6px 0 0; color: var(--suave); max-width: 1000px; }
-  .propuestas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
-  .prop { text-align: left; cursor: pointer; border: 1px solid var(--linea); background: rgba(255,255,255,.04); color: inherit; font: inherit; border-radius: 18px; padding: 12px 14px; transition: border-color .2s, background .2s, transform .2s; }
-  .prop:hover { background: rgba(255,255,255,.07); transform: translateY(-1px); }
-  .prop[aria-pressed="true"] { border-color: var(--violeta); background: linear-gradient(135deg, rgba(108,71,255,.22), rgba(44,212,217,.1)); box-shadow: 0 10px 30px -18px var(--violeta); }
-  .prop .num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: rgba(255,255,255,.1); font-weight: 800; font-size: 12px; margin-right: 8px; }
-  .prop b { font-size: 15px; }
-  .prop p { margin: 6px 0 0; color: var(--suave); font-size: 12.5px; }
-  .prop .pc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; font-size: 12px; }
-  .prop .pc span { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 2px; }
-  .prop .pc .si span { color: #6ee7a8; } .prop .pc .no span { color: #ff9aa6; }
-  .prop .pc div { color: #d9d5f5; }
-  .prop .reco { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--oro); color: #2a1a00; font-size: 10.5px; font-weight: 800; vertical-align: 2px; }
   .controles { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 14px; padding: 10px 14px; border: 1px solid var(--linea); border-radius: 16px; background: rgba(11,10,26,.8); position: sticky; top: 8px; z-index: 5; backdrop-filter: blur(12px); }
   .grupo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .grupo > span { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--suave); margin-right: 2px; }
@@ -48,7 +36,7 @@
   .caja { margin-top: 18px; border: 1px solid var(--linea); border-radius: 18px; padding: 14px 16px; background: rgba(255,255,255,.035); }
   .caja h4 { margin: 0 0 8px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--suave); }
   .caja ul { margin: 0; padding-left: 18px; } .caja li { margin: 4px 0; color: #d9d5f5; } .caja b { color: #fff; }
-  @media (max-width: 1180px) { .vistas, .propuestas { grid-template-columns: 1fr; } }
+  @media (max-width: 1180px) { .vistas { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -56,21 +44,9 @@
   <div class="titulo">
     <small>Web de clientas · Hoy y Mi unidad</small>
     <h1>La pieza sin foto, completa y a la vista</h1>
-    <p>Ya no se tapa ni se ve borrosa: la pieza sale entera (con el avatar), se descarga y se comparte igual que las demás. Lo único que cambia entre las dos es dónde va el aviso «Falta su foto · Cargar foto». Es la web real con cuentas de ejemplo (nada se guarda); la primera pieza de cada tarjeta es una sin foto.</p>
+    <p>La que elegiste: la A. Ya no se tapa ni se ve borrosa: la pieza sale entera (con el avatar), se descarga y se comparte igual que las demás, y «Falta su foto · Cargar foto» queda en una etiqueta chica en la esquina. Es la web real con cuentas de ejemplo (nada se guarda); la primera pieza de cada tarjeta es una sin foto.</p>
   </div>
 
-  <div class="propuestas" data-grupo="opcion">
-    <button class="prop" data-v="a">
-      <span class="num">A</span><b>En la esquina de la pieza</b><span class="reco">Recomendada</span>
-      <p>Una etiqueta chica arriba a la izquierda, sobre la pieza: «Falta su foto» y el botón «Cargar foto».</p>
-      <div class="pc"><div class="si"><span>A favor</span>Tapa sólo una esquina. La tarjeta no cambia de alto al pasar de una pieza a otra.</div><div class="no"><span>En contra</span>Queda encima de la pieza (en una esquina): en piezas con texto arriba a la izquierda, tapa un poquito.</div></div>
-    </button>
-    <button class="prop" data-v="b">
-      <span class="num">B</span><b>Debajo de la pieza</b>
-      <p>Una franja color ámbar justo abajo de la imagen, con el aviso explicado y el botón «Cargar foto».</p>
-      <div class="pc"><div class="si"><span>A favor</span>No toca la pieza para nada y explica qué pasa: «sale con el avatar; si te la pasan, cárgala».</div><div class="no"><span>En contra</span>La tarjeta crece al llegar a una pieza sin foto y se encoge en la siguiente: los botones de abajo brincan.</div></div>
-    </button>
-  </div>
 
   <div class="controles">
     <div class="grupo" data-grupo="ver"><span>Pantalla</span><button data-v="hoy">Hoy</button><button data-v="unidad">Mi unidad</button></div>
@@ -85,11 +61,11 @@
   </div>
 
   <div class="caja">
-    <h4>Qué cambia en las dos</h4>
+    <h4>Qué cambia</h4>
     <ul>
       <li>Se quita el velo oscuro y borroso que tapaba la pieza sin foto. La pieza se ve completa y nítida.</li>
       <li>Se descarga y se comparte igual que las demás (botón «Descargar para compartir» y doble clic sobre la pieza).</li>
-      <li>«Falta su foto · Cargar foto» se queda a la vista (en la esquina o debajo), además del botón «Foto» de abajo, que sigue en ámbar, y de la etiqueta «N sin foto» de la tarjeta.</li>
+      <li>«Falta su foto · Cargar foto» queda en la esquina de arriba a la izquierda (debajo de «Enviada», si ya la mandaste), además del botón «Foto» de abajo, que sigue en ámbar, y de la etiqueta «N sin foto» de la tarjeta.</li>
       <li>Al cargar la foto, la pieza se rehace sola, como hasta hoy.</li>
       <li><b>Dónde más pasaba:</b> sólo en esta tarjeta, que se usa en Hoy y al abrir a una consultora en Mi unidad; las dos quedan arregladas. Publicaciones no tapaba la pieza (ahí no cambia nada). La web no tiene visor a pantalla completa para las piezas.</li>
     </ul>
@@ -101,15 +77,15 @@
     hoy: { ir: '', pista: 'La primera pieza de cada tarjeta es una sin foto. Prueba «Descargar para compartir» y «Cargar foto».' },
     unidad: { ir: '/my-unit', pista: 'Toca a una consultora con «sin foto»: sus piezas salen en la misma tarjeta.' },
   }
-  const guardado = JSON.parse(sessionStorage.getItem('sinfoto:estado') || 'null')
-  const estado = Object.assign({ opcion: 'a', ver: 'hoy', tema: 'light' }, guardado || {})
+  const guardado = JSON.parse(sessionStorage.getItem('sinfoto:estado2') || 'null')
+  const estado = Object.assign({ ver: 'hoy', tema: 'light' }, guardado || {})
   const $ = id => document.getElementById(id)
   const ajustar = () => { const m = $('marco'); const e = m.clientWidth / 1440; $('escritorio').style.transform = `scale(${e})`; m.style.height = `${1000 * e}px` }
   new ResizeObserver(ajustar).observe($('marco'))
   const cargar = () => {
-    sessionStorage.setItem('sinfoto:estado', JSON.stringify(estado))
+    sessionStorage.setItem('sinfoto:estado2', JSON.stringify(estado))
     const v = VISTAS[estado.ver]
-    const q = `plan=elite&tema=${estado.tema}&chat=0&muestra=1&sinfoto=${estado.opcion}${v.ir ? `&ir=${encodeURIComponent(v.ir)}` : ''}`
+    const q = `plan=elite&tema=${estado.tema}&chat=0&muestra=1&sinfoto=1${v.ir ? `&ir=${encodeURIComponent(v.ir)}` : ''}`
     $('escritorio').src = `/cuentas.html?${q}&t=${Date.now()}`
     setTimeout(() => { $('celular').src = `/cuentas.html?${q}&t=${Date.now()}&c=1` }, 600)
     $('direccion').textContent = `app.eyplease.com.mx${v.ir || '/dashboard'}`

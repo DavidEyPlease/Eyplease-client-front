@@ -141,10 +141,8 @@ const UnitGroupCard = ({ group, patchPost, index = 0 }: Props) => {
     }
 
     const showVideo = activeFormat === POST_MEDIA_TYPES.VIDEO && !!media.video
-    /* SÓLO para elegir (sin-foto.html, …&sinfoto=a|b): el aviso en la esquina de la pieza (A) o debajo de ella (B).
-       Al elegir se queda una y sale esto. */
-    const avisoAbajo = import.meta.env.DEV && (window as { __sinFoto?: string }).__sinFoto === 'b'
-    /* Sin su foto la pieza sale con el avatar, pero ES una pieza: se ve completa y se comparte igual. El aviso no la tapa. */
+    /* Sin su foto la pieza sale con el avatar, pero ES una pieza: se ve completa y se comparte igual (a muchas no les pasan
+       la foto). El aviso va en la esquina, sin taparla (David, 3-dic-2026: de dos opciones eligió «la A (esquina)»). */
     const photoNotice = needsPhoto && !regenerating
 
     return (
@@ -189,12 +187,12 @@ const UnitGroupCard = ({ group, patchPost, index = 0 }: Props) => {
                     </div>
                 )}
 
-                {((sent && !regenerating) || (photoNotice && !avisoAbajo)) && (
+                {((sent && !regenerating) || photoNotice) && (
                     <div className="absolute top-3 left-3 z-[3] flex max-w-[calc(100%-5.5rem)] flex-col items-start gap-1.5" onDoubleClick={event => event.stopPropagation()}>
                         {sent && !regenerating && (
                             <span className={cn(TAG, 'bg-emerald-50 text-emerald-700')}><CheckIcon className="size-3" /> Enviada</span>
                         )}
-                        {photoNotice && !avisoAbajo && (
+                        {photoNotice && (
                             <span className="flex max-w-full items-center gap-2 rounded-full bg-[rgba(13,12,29,.62)] py-1 pr-1 pl-3 text-white shadow-[0_6px_18px_-8px_rgba(0,0,0,.6)] ring-1 ring-white/15 backdrop-blur-md">
                                 <span className="truncate text-[11.5px] font-bold">Falta su foto</span>
                                 <button type="button" onClick={() => askPhoto(post)} className="hoy-cta inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11.5px] font-bold text-white">
@@ -225,16 +223,6 @@ const UnitGroupCard = ({ group, patchPost, index = 0 }: Props) => {
                     <div key={heart} className="hoy-heart pointer-events-none absolute inset-0 z-[5] grid place-items-center"><HeartIcon /></div>
                 )}
             </div>
-
-            {photoNotice && avisoAbajo && (
-                <div className="flex items-center gap-3 bg-amber-500/12 px-4 py-2.5 text-amber-900 dark:bg-amber-400/10 dark:text-amber-200">
-                    <CameraIcon className="size-4 shrink-0 opacity-80" />
-                    <span className="min-w-0 flex-1 text-[12px] leading-snug"><b>Falta su foto.</b> Sale con el avatar; si te la pasan, cárgala y la pieza se rehace.</span>
-                    <button type="button" onClick={() => askPhoto(post)} className="hoy-cta inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[11px] px-3 text-[12px] font-bold text-white">
-                        Cargar foto
-                    </button>
-                </div>
-            )}
 
             {total > 1 && total <= MAX_DOTS && (
                 <div className="flex justify-center gap-[5px] pt-2.5">
