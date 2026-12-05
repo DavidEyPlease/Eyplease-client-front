@@ -9,13 +9,18 @@
  * Esta página no lee nada por su cuenta ni guarda nada: la app hace las llamadas con su sesión y le contesta. Mensajes:
  *  - visor → app: `listo` (ya puede recibir), `pintado` {piel, tono, mes}, `estado` {sections, current, progress, enJunta,
  *    ajustesAbiertos}, `cambiarMes` {valor}, `volver`, `guardar` {id, cambios} (ajustes o mensaje de cierre).
- *  - app → visor: `datos` {datos, yearMonth, ejemplo, meses, areaSegura} (con `ejemplo`, el visor usa la unidad de
+ *  - app → visor: `datos` {datos, yearMonth, ejemplo, meses, areaSegura, piel} (con `ejemplo`, el visor usa la unidad de
  *    ejemplo de la web y no los datos), `respuesta` {id, ok, ajustes}, y los botones de
  *    la app: `irA` {key}, `presentar`, `salirDeJunta`, `ajustes`.
+ *
+ * La piel (5-dic-2026): «el boletín interactivo no es solo uno y va con las plantillas» (David). La app manda en `piel` la
+ * de la plantilla que la Directora eligió (p. ej. `p10`); si viene y existe aquí, se pinta con ésa, también en el ejemplo.
+ * Si no viene (la app 46 publicada no la manda) o es una que esta web no tiene, se queda la del mes, como antes. `pintado`
+ * avisa la piel que de verdad se usó: con ésa la app pide la liga para compartir y pone el tono de su barra.
  */
 import { BoletinDinamico, BoletinDinamicoDatos, crearBoletinDinamico } from '@/pages/NewsletterInteractive/dinamico/motor'
 import { precargar } from '@/pages/NewsletterInteractive/meses'
-import { MES_DEL_EJEMPLO, PIEZAS, Piel, TONO, fondoDe, pielDelMes } from '@/pages/NewsletterInteractive/pieles'
+import { MES_DEL_EJEMPLO, PIEZAS, Piel, TONO, esPiel, fondoDe, pielDelMes } from '@/pages/NewsletterInteractive/pieles'
 
 /** Cómo se llama cada sección en el índice de la app (las que no estén aquí usan su título) */
 const NOMBRES: Record<string, string> = {
@@ -58,6 +63,8 @@ type DatosDeLaApp = {
     ejemplo?: boolean
     meses?: Array<{ valor: string, etiqueta: string }>
     areaSegura?: { arriba?: number, abajo?: number }
+    /** La piel de la plantilla elegida en la app; sin ella (o si no existe aquí), la del mes */
+    piel?: string | null
 }
 
 const host = document.getElementById('boletin') as HTMLDivElement
@@ -126,10 +133,11 @@ let vigilante: MutationObserver | null = null
 const pulsar = (selector: string) => raiz()?.querySelector<HTMLElement>(selector)?.click()
 
 // ---- Pintar ----
-const pintar = async ({ datos: recibidos, yearMonth, ejemplo, meses, areaSegura }: DatosDeLaApp) => {
+const pintar = async ({ datos: recibidos, yearMonth, ejemplo, meses, areaSegura, piel: pielPedida }: DatosDeLaApp) => {
     // La unidad de ejemplo (planes sin el boletín interactivo) es la de la web: la app no la trae
     const datos = ejemplo ? (await import('@/pages/NewsletterInteractive/ejemplo')).boletinDeEjemplo() : recibidos
-    const piel: Piel = pielDelMes(ejemplo ? MES_DEL_EJEMPLO : yearMonth)
+    // La de la plantilla que eligió (como `?piel=` en la página de la web); si no la manda o no existe, la del mes
+    const piel: Piel = esPiel(pielPedida) ? pielPedida : pielDelMes(ejemplo ? MES_DEL_EJEMPLO : yearMonth)
     host.style.setProperty('--area-arriba', `${Math.max(0, areaSegura?.arriba ?? 0)}px`)
     host.style.setProperty('--area-abajo', `${Math.max(0, areaSegura?.abajo ?? 0)}px`)
 
