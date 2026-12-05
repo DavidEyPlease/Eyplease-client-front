@@ -24,10 +24,12 @@ export default defineConfig({
   },
   build: {
     rollupOptions: {
-      // La web y, aparte y ligero, el visor del boletín interactivo que abre la app del teléfono (src/visor/visor.ts)
+      // La web y, aparte y ligeros, las dos páginas que abre la app del teléfono: el visor del boletín interactivo
+      // (src/visor/visor.ts) y el armador del boletín en PowerPoint (src/pptx/pptx.ts)
       input: {
         main: path.resolve(__dirname, 'index.html'),
         visor: path.resolve(__dirname, 'boletin-visor.html'),
+        pptx: path.resolve(__dirname, 'boletin-pptx.html'),
       },
     },
   },

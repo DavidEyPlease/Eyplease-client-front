@@ -143,6 +143,5 @@ export const copyToClipboard = async (value: string) => {
     }
 }
 
-export const sanitizeFileName = (fileName: string): string => {
-    return fileName.replace(/[^a-z0-9_-]/gi, '_')
-}
+// Vive aparte (sin `sonner` ni React) para que el armador del PowerPoint de la app (src/pptx/pptx.ts) no los arrastre
+export { sanitizeFileName } from './nombres'

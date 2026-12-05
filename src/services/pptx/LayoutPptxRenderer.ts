@@ -4,7 +4,7 @@ import { animarIntro } from './animarIntro'
 /** Las de premiación: el Top 3 y el podio de tres lugares. */
 const ES_PREMIACION = /\/(top_3|top_podium)$/
 
-import { sanitizeFileName } from '@/utils'
+import { sanitizeFileName } from '@/utils/nombres'
 import { Layout, LayoutSlideSpec, LayoutZone, PhotoZone, TextZone, LogoZone } from './layoutTypes'
 import { ImageDims } from './preloadImageDims'
 
