@@ -146,6 +146,17 @@ class HttpService {
     async request<T>(url: string, options: HttpOptions): Promise<T> {
         return this._fetchWithRetry(url, options)
     }
+
+    /**
+     * Un aviso a la API que no espera respuesta y sobrevive a que la página se vaya (p. ej. justo antes de
+     * `location.href = …`). Va como formulario simple (sin encabezados propios ni sesión) para que el navegador lo
+     * mande sin preguntar antes por CORS, y con `keepalive` para que no lo corte la navegación. Nunca falla.
+     */
+    sendAndForget(url: string, data: Record<string, string>): void {
+        try {
+            fetch(this.#baseUrl + url, { method: 'POST', body: new URLSearchParams(data), keepalive: true, mode: 'no-cors' }).catch(() => { })
+        } catch { /* sin fetch o sin red: no importa */ }
+    }
 }
 
 export default new HttpService()

@@ -81,6 +81,10 @@ const UnidadLigaPage = ({ registro = false }: { registro?: boolean }) => {
                 setEnviando(false)
                 return
             }
+        } else {
+            // Segundo toque con el número que ya se le avisó: entra sin esperar a la API, y la API la cuenta como
+            // entrada («Han entrado N veces» sólo suma lo que de verdad se entregó). Si este aviso falla, entra igual.
+            HttpService.sendAndForget(API_ROUTES.CAPACITACION_PUBLICA.ABRIR.replace('{token}', token), { account: limpio, confirmed: '1' })
         }
         try { sessionStorage.setItem(NUMERO_KEY, limpio) } catch { /* sin almacenamiento */ }
         const pase = {
