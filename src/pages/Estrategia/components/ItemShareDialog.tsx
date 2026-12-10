@@ -8,6 +8,8 @@ import { money, pieces } from '../format'
 import shareSlides from '../shareSlides'
 import { IOS_SHARE_HINT, messageGoesSeparate } from '@/lib/share'
 import Panel from './Panel'
+import NewBadge from './NewBadge'
+import { countsAsShared, notifyStrategyShared } from '../strategyShares'
 
 interface Props {
     /** El producto con su `piece` (su imagen con el logo de ella y el mensaje); nulo = cerrada */
@@ -45,6 +47,7 @@ const ItemShareDialog = ({ item, onClose, onSold }: Props) => {
         setSending(true)
         try {
             const outcome = await shareSlides(slides.images, message, item.name, mode)
+            if (countsAsShared(outcome)) notifyStrategyShared(piece.slides, 'inventory')
             if (outcome === 'downloaded') toast.success(`Bajé ${images} y copié el mensaje: mándalos juntos por WhatsApp.`)
         } finally {
             setSending(false)
@@ -98,7 +101,8 @@ const ItemShareDialog = ({ item, onClose, onSold }: Props) => {
                         {piece.slides.map((slide, index) => {
                             const src = slides.images[index]?.src
                             return (
-                                <div key={slide.key} className="mx-auto aspect-[9/16] w-[min(46%,190px)] shrink-0 snap-start overflow-hidden rounded-2xl border border-border bg-foreground/[0.04] sm:w-full">
+                                <div key={slide.key} className="relative mx-auto aspect-[9/16] w-[min(46%,190px)] shrink-0 snap-start overflow-hidden rounded-2xl border border-border bg-foreground/[0.04] sm:w-full">
+                                    {slide.is_new && <NewBadge />}
                                     {src ? <img src={src} alt={`${item.name}, imagen ${index + 1}`} className="size-full object-cover" /> : <div className="hoy-skel size-full" />}
                                 </div>
                             )

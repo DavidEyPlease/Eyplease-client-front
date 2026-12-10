@@ -150,6 +150,8 @@ export const API_ROUTES = {
         STRATEGY: '/consultant/strategy',
         /** Una lámina de su estrategia con su logo (JPEG; pide sesión) */
         STRATEGY_IMAGE: '/consultant/strategy/images/{key}',
+        /** «Compartí estas láminas» (`{ keys, piece }`; API del banco de imágenes): silenciosa, la API anota una vez por imagen y día */
+        STRATEGY_SHARES: '/consultant/strategy/shares',
         INVENTORY: '/consultant/inventory',
         /** «Ya lo revisé»: su revisión de una sola vez */
         INVENTORY_REVIEW: '/consultant/inventory/review',

@@ -6,6 +6,7 @@ import useStrategy from '@/hooks/useStrategy'
 import useStandardQuote, { standardPriceLine } from '@/hooks/useStandardQuote'
 import { isStrategyLockedError } from '../feature'
 import { dayLabel } from '../format'
+import { readyPiecesLabel } from '../newSlides'
 
 /** Con plan gratis: lo que trae, cuánto cuesta y «Ver un ejemplo» / «Contratar el Plan Standard» */
 const LockedCard = () => {
@@ -46,7 +47,8 @@ const StrategyHoyCard = ({ locked = false }: { locked?: boolean }) => {
     const empty = !data || data.segment === 'empty'
     const lastOrder = data?.inventory.last_order
     const extras = [
-        data?.pieces.length ? `${data.pieces.length} ${data.pieces.length === 1 ? 'pieza lista' : 'piezas listas'}` : null,
+        // «…, 1 nueva» cuando el banco trae láminas recién publicadas (mismo renglón, sin crecer la tarjeta)
+        readyPiecesLabel(data?.pieces ?? []),
         data?.reminders.length ? `${data.reminders.length} ${data.reminders.length === 1 ? 'clienta' : 'clientas'} para volver a ofrecerle${data.reminders.length === 1 ? '' : 's'}` : null,
     ].filter(Boolean)
 

@@ -8,6 +8,8 @@ import { titleCaseName } from '@/pages/Hoy/lib'
 import shareSlides from '../shareSlides'
 import { IOS_SHARE_HINT, messageGoesSeparate } from '@/lib/share'
 import Panel from './Panel'
+import NewBadge from './NewBadge'
+import { countsAsShared, notifyStrategyShared } from '../strategyShares'
 
 interface Props {
     /** La venta con su `howto` (las láminas de cómo usar lo que compró y el mensaje); nula = cerrada */
@@ -46,6 +48,7 @@ const HowToDialog = ({ sale, notice = null, onClose }: Props) => {
         setSending(true)
         try {
             const outcome = await shareSlides(slides.images, message, title, mode)
+            if (countsAsShared(outcome)) notifyStrategyShared(howto.slides, 'howto')
             if (outcome === 'downloaded') {
                 toast.success(`Bajé ${count === 1 ? 'la imagen' : `las ${count} imágenes`} y copié el mensaje: mándalos juntos por WhatsApp.`)
             }
@@ -105,7 +108,8 @@ const HowToDialog = ({ sale, notice = null, onClose }: Props) => {
                 {howto.slides.map((slide, index) => {
                     const src = slides.images[index]?.src
                     return (
-                        <div key={slide.key} className="aspect-[9/16] w-[min(46%,190px)] shrink-0 snap-start overflow-hidden rounded-2xl border border-border bg-foreground/[0.04]">
+                        <div key={slide.key} className="relative aspect-[9/16] w-[min(46%,190px)] shrink-0 snap-start overflow-hidden rounded-2xl border border-border bg-foreground/[0.04]">
+                            {slide.is_new && <NewBadge />}
                             {src ? <img src={src} alt={`Cómo usarlo, imagen ${index + 1}`} className="size-full object-cover" /> : <div className="hoy-skel size-full" />}
                         </div>
                     )

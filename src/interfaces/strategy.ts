@@ -55,6 +55,8 @@ export interface StrategyProduct {
 export interface StrategySlide {
     key: string
     url: string
+    /** Publicada hace menos de 14 días (banco de imágenes de la API): dice «NUEVA». Las API anteriores no lo mandan */
+    is_new?: boolean
 }
 
 export interface StrategyPiece {

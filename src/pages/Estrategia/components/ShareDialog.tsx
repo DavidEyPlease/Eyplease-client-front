@@ -12,6 +12,7 @@ import useSlideImages from '@/hooks/useSlideImages'
 import shareSlides from '../shareSlides'
 import { IOS_SHARE_HINT, messageGoesSeparate } from '@/lib/share'
 import PieceVisual from './PieceVisual'
+import { countsAsShared, notifyStrategyShared } from '../strategyShares'
 
 /** El mensaje con el precio nuevo: cambia el primer «$749» por el que ella puso. */
 const withPrice = (message: string, from: number, to: number) => from === to ? message : message.replace(money(from), money(to))
@@ -69,6 +70,7 @@ const ShareDialog = ({ piece, level, price, onPriceChange, onClose, onSold }: Pr
         setSending(true)
         try {
             const outcome = await shareSlides(slides.images, message, piece.title, mode)
+            if (countsAsShared(outcome)) notifyStrategyShared(piece.slides, piece.key)
             if (outcome === 'downloaded') {
                 toast.success(`Bajé ${slides.images.length === 1 ? 'la imagen' : `las ${slides.images.length} imágenes`} y copié el mensaje: mándalos juntos por WhatsApp.`)
             }
@@ -124,7 +126,7 @@ const ShareDialog = ({ piece, level, price, onPriceChange, onClose, onSold }: Pr
         >
             <div className="grid gap-5 sm:grid-cols-[250px_minmax(0,1fr)]">
                 <div>
-                    <PieceVisual piece={piece} price={typed > 0 ? typed : price} />
+                    <PieceVisual piece={piece} price={typed > 0 ? typed : price} perSlide />
                     {withImages && slides.ready && (
                         <button type="button" onClick={() => sendImages('download')} className="mt-2 w-full cursor-pointer text-center text-[12px] font-semibold text-[#6C47FF] hover:underline dark:text-[#A894FF]">
                             Bajar {piece.slides!.length === 1 ? 'la imagen' : 'las imágenes'} y copiar el mensaje (WhatsApp Web)
