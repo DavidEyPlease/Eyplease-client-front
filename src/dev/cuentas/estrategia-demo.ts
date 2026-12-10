@@ -10,6 +10,8 @@
 // las mismas reglas que ConsultantInventoryService::nextOrder), la lista sin `q` (lo más pedido, de todo o por categoría)
 // y `consultant/inventory/items/batch` («Agrega lo que tienes»). ?inventario=a-mano: como Violeta, todo cargado a mano
 // hace 2 días, sin pedidos bajados.
+// Diciembre 2026 (banco de imágenes): láminas con `is_new` y `POST consultant/strategy/shares` («la compartí»);
+// ?compartidas=404 la deja como la API de hoy, sin esa ruta.
 import type { CatalogProduct, ConsultantInventory, CustomerSale, InventoryItem, InventoryPiece, NextOrder, NextOrderLine } from '@/interfaces/inventory'
 import type { ConsultantStrategy, StrategyLevel, StrategyMoment, StrategyPiece, StrategyProduct, StrategyStep } from '@/interfaces/strategy'
 
@@ -166,7 +168,13 @@ const LIBRARY: Record<string, string> = {
     '10230518': '07_joy_emotion',
 }
 const COVERS: Record<string, string> = { buen_fin: '00_portada_buen_fin' }
+/**
+ * Las que el banco publicó hace menos de 14 días (`is_new`, banco de imágenes de la API): en la demo, la de CC Cream (sale
+ * en «Para entrega inmediata» y en «Tu inventario») y el cómo usar el desmaquillante, como en la app. Las demás, como siempre.
+ */
+const NEW_SLIDES = new Set(['08_cc_cream', 'u02_como_usar_desmaquillante'])
 const slideUrl = (key: string) => `${import.meta.env.VITE_API_URL}/consultant/strategy/images/${key}`
+const slideOf = (key: string, url = slideUrl(key)) => ({ key, url, is_new: NEW_SLIDES.has(key) })
 
 /** Como StrategyLibraryService::slides: el dúo lleva la portada del momento; si a un producto le falta, ninguna */
 const slidesFor = (piece: StrategyPiece, moment: StrategyMoment | null) => {
@@ -177,7 +185,7 @@ const slidesFor = (piece: StrategyPiece, moment: StrategyMoment | null) => {
         if (!key) return []
         keys.push(key)
     }
-    return keys.map(key => ({ key, url: slideUrl(key) }))
+    return keys.map(key => slideOf(key))
 }
 
 const product = (item: Row): StrategyProduct => ({ sku: item.sku, name: short(item.name), shade: item.shade, price: item.price, on_hand: item.on_hand, category: item.cat.key })
@@ -335,7 +343,7 @@ const pieceFor = (item: { sku: string, name: string, shade: string | null }, pri
     if (!key) return null
     const title = short(item.name) + (item.shade ? ` · ${item.shade}` : '')
     return {
-        slides: [{ key, url: slideUrl(key) }],
+        slides: [slideOf(key)],
         message: `¡Hola! Lo tengo para entrega inmediata: ${title}.${price > 0 ? ` Cuesta ${money(price)}.` : ''} ¿Te lo aparto?`,
     }
 }
@@ -464,7 +472,7 @@ const howToFor = (names: string[], customerName: string) => {
     const list = titles.length > 1 ? `${titles.slice(0, -1).join(', ')} y ${titles[titles.length - 1]}` : titles[0]
     const first = customerName.trim().split(/\s+/)[0] ?? ''
     return {
-        slides: found.map(item => ({ key: item.key, url: `/consultant/strategy/images/${item.key}` })),
+        slides: found.map(item => slideOf(item.key, `/consultant/strategy/images/${item.key}`)),
         message: `${first ? `¡Hola, ${first}!` : '¡Hola!'} Te mando cómo usar ${list} para que le saques todo el provecho. Cualquier duda, escríbeme.`,
     }
 }
@@ -486,6 +494,12 @@ export const createStrategyDemo = (options: {
     customersCount?: () => number
 }) => {
     const variant = sessionStorage.getItem('cuentas:inventario') ?? ''
+    // `?compartidas=404`: la API de hoy, todavía sin `consultant/strategy/shares` (la web no debe notarlo)
+    const sharesMissing = sessionStorage.getItem('cuentas:compartidas') === '404'
+    /** Lo anotado con «la compartí», una vez por imagen y día como la API (en la consola: `__estrategiaCompartidas`) */
+    const shared = new Set<string>()
+    const sharesLog: Array<{ keys: string[], piece: string | null, recorded: number }> = []
+    Object.assign(window, { __estrategiaCompartidas: sharesLog })
     const start = variant === 'empieza'
     const byHand = variant === 'a-mano'
     let stock: Stock[] = variant === 'vacio' ? [] : byHand ? seedByHand() : start ? seedStart() : seedBig()
@@ -541,7 +555,20 @@ export const createStrategyDemo = (options: {
     const fail = (message: string, status = 500): Reply => ({ status, data: null, message })
 
     return (method: string, path: string, query: URLSearchParams, body: Record<string, unknown>): Reply | null => {
-        if (!path.startsWith('/consultant/inventory') && !path.startsWith('/consultant/sales') && path !== '/consultant/strategy') return null
+        if (!path.startsWith('/consultant/inventory') && !path.startsWith('/consultant/sales') && path !== '/consultant/strategy' && path !== '/consultant/strategy/shares') return null
+        if (path === '/consultant/strategy/shares' && method === 'POST') {
+            if (sharesMissing) return fail('The route api/v1/consultant/strategy/shares could not be found.', 404)
+            // Como RecordStrategyShareRequest: de 1 a 10 llaves [0-9a-z_] y la pieza de una lista cerrada
+            const keys = Array.isArray(body.keys) ? body.keys as unknown[] : []
+            const piece = body.piece === undefined || body.piece === null ? null : String(body.piece)
+            if (!keys.length || keys.length > 10 || keys.some(key => typeof key !== 'string' || !/^[0-9a-z_]+$/.test(key))
+                || (piece !== null && !['ahora', 'duo', 'regalo', 'tambien', 'inventory', 'howto'].includes(piece))) return fail('Los datos no son válidos.', 422)
+            const today = dateOnly(0)
+            const fresh = (keys as string[]).filter(key => !shared.has(`${today}:${key}`))
+            fresh.forEach(key => shared.add(`${today}:${key}`))
+            sharesLog.push({ keys: keys as string[], piece, recorded: fresh.length })
+            return ok({ recorded: fresh.length })
+        }
         if (variant === 'sin-ligar') return fail('Tu cuenta no está ligada a tu número de consultora')
 
         if (path === '/consultant/strategy') return ok(buildStrategy(inventory(), sales, level, lastOrder ? daysSince(lastOrder.date) : null))

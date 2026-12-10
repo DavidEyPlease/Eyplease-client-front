@@ -6,6 +6,7 @@
 //   …&cobro=aldia|toca|atrasado                            (cómo va su pago; por defecto «toca»)
 //   …&boletin=sin-ordenes | con-fotos | sin-fotos          (boletín dinámico sin órdenes / con siluetas / productos sin foto)
 //   …&inventario=empieza | vacio | a-mano | revisado | sin-ligar  («Tu estrategia» de la consultora, plan=standard; ver estrategia-demo.ts)
+//   …&compartidas=404                                      (la API sin `consultant/strategy/shares`: «la compartí» no debe notarse)
 //   plan=gratis-consultora …&standard=apagado | prueba | automatica | contacto | sin-oferta  (contratar el Standard con tarjeta)
 //   plan=standard&tarjeta=si (o &cancelada=1)&ir=/profile?section=billing  (su Standard a tarjeta: cancelarlo o reanudarlo)
 //   …&sintarjeta=1 (y &ficha=oxxo|transfer, &sincorreo=1, &clabe=1)   (pagar en OXXO o por transferencia: ver mock-api.ts)
@@ -96,6 +97,11 @@ else if (params.has('plan') || registro) sessionStorage.removeItem('cuentas:stan
 const inventario = params.get('inventario')
 if (inventario) sessionStorage.setItem('cuentas:inventario', inventario)
 else if (params.has('plan')) sessionStorage.removeItem('cuentas:inventario')
+
+// ?compartidas=404: la API todavía sin `consultant/strategy/shares` (el aviso de «la compartí» no debe notarse)
+const compartidas = params.get('compartidas')
+if (compartidas) sessionStorage.setItem('cuentas:compartidas', compartidas)
+else if (params.has('plan')) sessionStorage.removeItem('cuentas:compartidas')
 
 // Los términos y condiciones sin aceptar (…&terminos=0): sale el aviso que los pide al entrar (TermsGate)
 const terminos = params.get('terminos')
