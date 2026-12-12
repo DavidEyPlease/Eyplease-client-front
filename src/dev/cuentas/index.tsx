@@ -17,6 +17,7 @@
 //   …&nivel=4&fecha=2026-12-24 (&muestra=1)               (la temporada en la web: Navidad / Año Nuevo; ver temporada.html)
 //   …&ir=/auth/sign-in                                     (la pantalla de acceso, sin sesión: así se ve la puerta en temporada)
 //   …&chat=0|1 (&antes=1)                                  (Hoy con el Asistente cerrado o abierto; «antes» = una sola columna, hoy-ancho.html)
+//   …&vercomo=1                                            (una cuenta de soporte «ver como»: el letrero y el 403 VIEW_AS_READ_ONLY a toda acción)
 // La API es de mentira (mock-api.ts): planes y catálogo copiados de producción, gente y piezas inventadas.
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, useLocation } from 'react-router'
@@ -107,6 +108,8 @@ else if (params.has('plan')) sessionStorage.removeItem('cuentas:compartidas')
 const terminos = params.get('terminos')
 if (terminos) sessionStorage.setItem('cuentas:terminos', terminos)
 else if (params.has('plan')) sessionStorage.removeItem('cuentas:terminos')
+if (params.get('vercomo') === '1') sessionStorage.setItem('cuentas:vercomo', '1')
+else if (params.has('plan')) sessionStorage.removeItem('cuentas:vercomo')
 
 installMockApi(plan, role, params.has('plan') && !params.has('rango') ? null : rank)
 // Para revisar desde la consola qué pidió la web y qué no estaba previsto

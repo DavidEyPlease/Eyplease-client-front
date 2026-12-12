@@ -686,13 +686,19 @@ export const installMockApi = (plan: DemoPlan, role: 'director' | 'consultant', 
         let response: Response
 
         const scenario = sessionStorage.getItem('cuentas:cobro') ?? 'toca'
+        // Cuenta de soporte «ver como» (`&vercomo=1`): toda acción, 403 como ReadOnlyWhenViewingAs (salvo las suyas)
+        const verComo = sessionStorage.getItem('cuentas:vercomo') === '1'
+        const verComoBloquea = verComo && method !== 'GET' && !['/logout', '/users/devices', '/users/change-password'].includes(path)
 
         const strategyReply = strategyDemo(method, path, q, typeof init?.body === 'string' && init.body ? JSON.parse(init.body) : {})
         const slide = path.match(/^\/consultant\/strategy\/images\/([0-9a-z_]+)$/)
 
         // «Tu estrategia» no viene en los planes gratis: 403 con el código que la web convierte en candado (EnsureStrategyPlan)
         const strategyRoute = path === '/consultant/strategy' || path.startsWith('/consultant/strategy/') || path.startsWith('/consultant/inventory') || path.startsWith('/consultant/sales')
-        if (strategyRoute && (PLAN_KEYS[actual.id] ?? '').startsWith('free')) {
+        if (verComoBloquea) {
+            response = new Response(JSON.stringify({ success: false, message: 'Esta cuenta es sólo para mirar la cuenta de Mariana Directora Demo: no puede hacer cambios ni acciones por ella.', errors: { code: 'VIEW_AS_READ_ONLY' } }), { status: 403, headers: { 'Content-Type': 'application/json' } })
+        }
+        else if (strategyRoute && (PLAN_KEYS[actual.id] ?? '').startsWith('free')) {
             response = new Response(JSON.stringify({ success: false, message: 'PLAN_REQUIRED_STRATEGY', errors: [] }), { status: 403, headers: { 'Content-Type': 'application/json' } })
         }
         // La liga del boletín interactivo (sin sesión): `demoliga0000000001` abre el boletín de ejemplo; otra, «ya no abre»
@@ -822,7 +828,10 @@ export const installMockApi = (plan: DemoPlan, role: 'director' | 'consultant', 
             response = respond(termsFor())
         }
         else if (path === '/me') response = registrada && sessionStorage.getItem('temporada:puerta') !== '1'
-            ? respond({ ...userFor(actual, role, rank), terms: termsFor(), ...(giftTrial ? { trial_ends_at: giftTrial, on_trial: true } : {}) })
+            ? respond({
+                ...userFor(actual, role, rank), terms: termsFor(), ...(giftTrial ? { trial_ends_at: giftTrial, on_trial: true } : {}),
+                ...(verComo ? { viewing_as: { read_only: true, support_name: 'Soporte Demo', support_username: 'SOPORTE_DEMO', viewed_name: userFor(actual, role, rank).name, banner: `Viendo la cuenta de ${userFor(actual, role, rank).name} · sólo para mirar` } } : {}),
+            })
             : new Response(JSON.stringify({ success: false, data: null, message: 'Unauthenticated.' }), { status: 401, headers: { 'Content-Type': 'application/json' } })
         else if (path === '/sign-up/validate-email' || path === '/sign-up/validate-username') response = respond(null)
         else if (path.startsWith('/sign-up/recommended-plan/')) {

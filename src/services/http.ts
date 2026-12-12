@@ -1,5 +1,6 @@
 import { BILLING_ERROR_CODES, BROWSER_EVENTS, SESSION_KEY } from "@/constants/app"
 import { publishEvent } from "@/utils/events"
+import { isViewAsReadOnly, noticeViewAsReadOnly } from "@/utils/viewAs"
 
 const MAX_RETRIES = 1
 const FORBIDDEN = 403
@@ -85,6 +86,9 @@ class HttpService {
                 if (response.status === FORBIDDEN && BILLING_CODES.includes(error?.message)) {
                     publishEvent(BROWSER_EVENTS.BILLING_RESTRICTED, { code: error.message, feature: error?.errors?.feature })
                 }
+
+                // Cuenta de soporte «ver como»: un aviso tranquilo, una sola vez, en vez de un error
+                if (response.status === FORBIDDEN && isViewAsReadOnly(error)) noticeViewAsReadOnly(error)
 
                 // Quien llamó puede distinguir el caso por el código (p. ej. 403 = cuenta pausada al iniciar sesión)
                 if (error && typeof error === 'object') error.status = response.status

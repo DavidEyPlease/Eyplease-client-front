@@ -2,6 +2,7 @@ import { ApiResponse, HttpMethods } from '@/interfaces/common'
 import HttpService from '@/services/http'
 import { useMutation, useQueryClient, MutationKey } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { isViewAsReadOnly } from '@/utils/viewAs'
 
 interface UseRequestOptions {
     onSuccess?: (data: any, variables: any) => void | Promise<void>;
@@ -46,6 +47,8 @@ const useRequestQuery = (options: UseRequestOptions = {}) => {
             if (options.onError) {
                 return options.onError(e, v)
             }
+            // El 403 de una cuenta «ver como» ya lo avisó HttpService, sin rojo
+            if (isViewAsReadOnly(e)) return
             toast.error('Ha ocurrido un error interno')
         },
         onSettled: options.onSettled,

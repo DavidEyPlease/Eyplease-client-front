@@ -85,7 +85,10 @@ const useAuth = () => {
             } else if (!isPublicPath(location.pathname)) {
                 navigate(APP_ROUTES.AUTH.SIGN_IN)
             }
-        }).catch(() => {
+        }).catch((error: unknown) => {
+            // Cuenta de soporte «ver como» sin clienta válida que mirar (409): se dice por qué no entra
+            const failed = error as { status?: number, message?: unknown } | null
+            if (failed?.status === 409 && typeof failed.message === 'string') toast.error(failed.message)
             // Sin sesión: el acceso, salvo en el registro y las páginas públicas (la del regalo)
             if (!Object.values(APP_ROUTES.AUTH).includes(location.pathname) && !isPublicPath(location.pathname)) {
                 // Su sesión venció en una liga (del bot, de un correo): al entrar regresa ahí

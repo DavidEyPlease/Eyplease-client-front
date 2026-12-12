@@ -47,6 +47,17 @@ export interface IAuthUser {
      * cuenta, sino el de la liga — y es lo único que entiende el endpoint de cambio.
      */
     accounts?: ILinkedAccount[]
+    /** Sólo en una cuenta de soporte «ver como»: el perfil es el de la clienta que mira y no puede hacer nada por ella */
+    viewing_as?: IAuthUserViewingAs | null
+}
+
+export interface IAuthUserViewingAs {
+    read_only: true
+    support_name: string
+    support_username: string
+    viewed_name: string
+    /** «Viendo la cuenta de … · sólo para mirar» */
+    banner: string
 }
 
 export interface ILinkedAccount {

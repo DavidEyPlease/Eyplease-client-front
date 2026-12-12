@@ -6,11 +6,14 @@ import useRequestQuery from "@/hooks/useRequestQuery"
 import { PaginationResponse } from "@/interfaces/common"
 import { INotification } from "@/interfaces/notification"
 import { queryKeys } from "@/utils/cache"
+import useAuthStore from "@/store/auth"
 
 const QUERY_KEY = queryKeys.list('notifications')
 
 const useNotifications = () => {
     const queryClient = useQueryClient()
+    /* Una cuenta de soporte «ver como» no marca nada como leído por la clienta */
+    const viewingAs = useAuthStore(state => !!state.user?.viewing_as)
 
     const {
         data,
@@ -47,11 +50,11 @@ const useNotifications = () => {
     })
 
     const markAsRead = useCallback(() => {
-        if (unreadNotifications.length === 0) return
+        if (viewingAs || unreadNotifications.length === 0) return
 
         const ids = unreadNotifications.map((n) => n.id)
         request('POST', API_ROUTES.READ_NOTIFICATIONS, { ids })
-    }, [unreadNotifications])
+    }, [unreadNotifications, viewingAs])
 
     return {
         notifications,

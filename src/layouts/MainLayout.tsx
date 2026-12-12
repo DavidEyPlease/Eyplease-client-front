@@ -12,6 +12,7 @@ import UploadToastProgress from "@/components/generics/UploadToastProgress"
 import ReportTaskCenter from "@/components/generics/ReportTasks/ReportTaskCenter"
 import BoletinNacionalAnuncio from "@/components/announcements/BoletinNacionalAnuncio"
 import TermsGate from "@/components/legal/TermsGate"
+import ViewingAsBanner from "@/components/viewAs/ViewingAsBanner"
 import useAuthStore from "@/store/auth"
 import TopShell from "./TopShell"
 import { isNewShell } from "./TopShell/useNewShell"
@@ -81,6 +82,8 @@ const MainLayout = () => {
                 <BoletinNacionalAnuncio />
                 {/* Términos y condiciones: si no ha aceptado la versión vigente, tapan todo hasta aceptarlos */}
                 <TermsGate />
+                {/* Cuenta de soporte «ver como»: siempre a la vista que es sólo para mirar */}
+                <ViewingAsBanner />
             </BillingEnforcementProvider>
         </section>
     )
