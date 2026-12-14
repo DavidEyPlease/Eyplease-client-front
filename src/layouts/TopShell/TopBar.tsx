@@ -33,9 +33,9 @@ import { ConGorro, GuirnaldaBarra } from '@/components/temporada/Adornos'
  */
 const DIRECT_FIRST: MenuKeys[] = [MenuKeys.HOME]
 const GROUPS: Array<{ label: string, keys: MenuKeys[] }> = [
-    /* Sin Publicaciones ni Galería (David, 1-dic-2026: «es demasiado extensa»). Las piezas del mes están en Hoy (al
-       elegir una sección sale entera) y Publicaciones sigue en «Ver todo el mes» y en los avisos; las fotos de cada
-       consultora están en Mi unidad («Todas» y su ficha) y las de las Directoras en Mis Directoras, como en la app. */
+    /* Sin Galería (David, 1-dic-2026: «es demasiado extensa»): las fotos de cada consultora están en Mi unidad («Todas»
+       y su ficha) y las de las Directoras en Mis Directoras, como en la app. Publicaciones salió ese día y regresó el
+       14-dic-2026 (David: «Sí, regrésala»); va entre los extras, después de Mi unidad y Mis Directoras (ver `postsExtra`). */
     { label: 'Mi negocio', keys: [MenuKeys.MY_CLIENTS] },
     { label: 'Contenido', keys: [MenuKeys.TOOLS, MenuKeys.TRAININGS, MenuKeys.SERVICES] },
 ]
@@ -99,6 +99,10 @@ const TopBar = ({ assistantOpen, onToggleAssistant }: Props) => {
     const pick = (keys: MenuKeys[]) => keys.map(key => byKey.get(key)).filter((item): item is MenuItem => !!item)
     const isActive = (item: MenuItem) => location.pathname.includes(item.path)
 
+    /* Publicaciones sale sólo si `sidebarMenu` la trae (permiso POSTS del plan), como antes del 1-dic */
+    const posts = byKey.get(MenuKeys.POSTS)
+    const postsExtra = posts ? [{ key: posts.key.toString(), feature: null, label: labelOf(posts), hint: COPY[MenuKeys.POSTS]?.hint ?? '', path: posts.path, Icon: ICONS[posts.icon] as React.FC<{ className?: string }> }] : []
+
     const direct = (item: MenuItem) => (
         <Link key={item.key} to={item.path} className={cn(NAV_BUTTON, isActive(item) && 'text-foreground')}>
             {labelOf(item)}
@@ -129,7 +133,7 @@ const TopBar = ({ assistantOpen, onToggleAssistant }: Props) => {
 
                 {GROUPS.map(group => {
                     const items = pick(group.keys)
-                    const extras = group.label !== 'Mi negocio' ? [] : [...(hasUnit ? unitExtras(t) : []), ...(nationalPlan ? NATIONAL_EXTRAS : []), ...(strategy.show ? strategyLinks(strategy.locked) : [])]
+                    const extras = group.label !== 'Mi negocio' ? [] : [...(hasUnit ? unitExtras(t) : []), ...(nationalPlan ? NATIONAL_EXTRAS : []), ...postsExtra, ...(strategy.show ? strategyLinks(strategy.locked) : [])]
                         .filter(extra => {
                             const feature = (extra as { feature?: CompanyFeature | null }).feature
                             return !feature || can(feature)
@@ -159,7 +163,7 @@ const TopBar = ({ assistantOpen, onToggleAssistant }: Props) => {
                             <DropdownMenuContent align="start" sideOffset={12} className="shell-drop w-[340px] rounded-[20px] border-border p-2 shadow-[0_18px_50px_-24px_rgba(27,20,80,.5)]">
                                 {extras.map((extra, index) => (
                                     <DropdownMenuItem key={extra.key} onClick={() => navigate(extra.path)} style={{ '--i': index } as React.CSSProperties} className="shell-drop-row cursor-pointer gap-3 rounded-[14px] px-2.5 py-2.5">
-                                        <span className="shell-drop-icon grid size-[38px] shrink-0 place-items-center rounded-xl text-primary"><extra.Icon className="size-[18px]" /></span>
+                                        <span className="shell-drop-icon grid size-[38px] shrink-0 place-items-center rounded-xl text-primary [&_svg]:size-[18px]"><extra.Icon className="size-[18px]" /></span>
                                         <span className="min-w-0">
                                             <b className="block text-[13.5px] font-bold">{extra.label}</b>
                                             <small className="block text-[11.5px] text-muted-foreground">{extra.hint}</small>
