@@ -20,6 +20,10 @@ export const IconBySection = ({ sectionKey }: Props) => {
         [PermissionKeys.CUSTOMER_BIRTHDAYS]: CakeIcon,
         /* Cumpleaños de Zermat */
         zermat_birthday: CakeIcon,
+        /* El Top 10 de Zermat (dic-2026): la lista, quien entró y quien subió al podio */
+        zermat_top10_list: TrophyIcon,
+        zermat_top10_in: TrendingUpIcon,
+        zermat_top10_podium: AwardIcon,
         [PermissionKeys.NEW_BEGGININGS]: SparkleIcon,
         [PermissionKeys.ROAD_TO_SUCCESS]: TargetIcon,
         [PermissionKeys.ANNIVERSARIES]: CalendarIcon,
