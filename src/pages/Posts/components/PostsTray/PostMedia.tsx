@@ -1,6 +1,6 @@
 import { IPost } from '@/interfaces/posts'
 import { cn } from '@/lib/utils'
-import { getPostMediaFile, POST_MEDIA_TYPES, PostMedia as PostMediaFiles, PostMediaType, regeneratingLabel } from '../../lib'
+import { getPostMediaFile, POST_MEDIA_TYPES, PostMedia as PostMediaFiles, PostMediaType, regeneratingLabel, showsWholeVertical } from '../../lib'
 
 interface Props {
 	post: IPost
@@ -14,8 +14,9 @@ interface Props {
 const PostMedia = ({ post, media, mediaType, fit, regenerating }: Props) => {
 	const showVideo = mediaType === POST_MEDIA_TYPES.VIDEO && !!media.video
 	const image = getPostMediaFile(media, mediaType)
-	// La cuadrada dentro del marco vertical de la tarjeta: `contain` para no recortarla.
-	const crop = fit === 'cover' && mediaType !== POST_MEDIA_TYPES.IMAGE_SQUARE
+	// La cuadrada dentro del marco vertical de la tarjeta: `contain` para no recortarla. Tampoco se recorta la vertical
+	// de una sección de lista (el Top 10 de Zermat): recortada escondía los últimos lugares.
+	const crop = fit === 'cover' && mediaType !== POST_MEDIA_TYPES.IMAGE_SQUARE && !showsWholeVertical(post.newsletter_section?.sectionKey)
 
 	return (
 		<div className="relative bg-surface-soft">

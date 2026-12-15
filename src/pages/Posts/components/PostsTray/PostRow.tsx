@@ -3,7 +3,7 @@ import { IPost } from '@/interfaces/posts'
 import { cn } from '@/lib/utils'
 import { formatDate } from '@/utils/dates'
 import { CheckIcon, VideoIcon } from 'lucide-react'
-import { canSelectPost, getAvailableMediaTypes, getPostDate, getPostMedia, isLiveToday, isPostRegenerating, isPostSent, MEDIA_TYPE_ICONS } from '../../lib'
+import { canSelectPost, getAvailableMediaTypes, getPostDate, getPostMedia, isLiveToday, isPostRegenerating, isPostSent, MEDIA_TYPE_ICONS, showsWholeVertical } from '../../lib'
 
 interface Props {
 	post: IPost
@@ -17,6 +17,8 @@ const PostRow = ({ post, active, selected, onSelect, onToggleSelected }: Props) 
 	const media = getPostMedia(post)
 	// La miniatura sale de la vertical; si la publicación no la tiene, de la cuadrada.
 	const thumbnail = media.image ?? media.imageSquare
+	// En una sección de lista (el Top 10 de Zermat) la miniatura enseña la pieza entera, sin recortarla
+	const wholeThumbnail = showsWholeVertical(post.newsletter_section?.sectionKey)
 	const mediaTypes = getAvailableMediaTypes(media)
 	const sent = isPostSent(post)
 	const regenerating = isPostRegenerating(post)
@@ -47,7 +49,7 @@ const PostRow = ({ post, active, selected, onSelect, onToggleSelected }: Props) 
 			>
 				<span className="h-13.25 w-10.5 shrink-0 overflow-hidden rounded-[9px] border bg-surface-soft">
 					{thumbnail ? (
-						<img src={thumbnail.url} alt="" loading="lazy" className="size-full object-cover" />
+						<img src={thumbnail.url} alt="" loading="lazy" className={cn('size-full', wholeThumbnail ? 'object-contain' : 'object-cover')} />
 					) : (
 						<span className="grid size-full place-content-center text-muted-foreground">
 							<VideoIcon className="size-4" />

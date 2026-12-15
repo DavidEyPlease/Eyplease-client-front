@@ -27,6 +27,20 @@ export const MEDIA_TYPE_ICONS = {
 	[POST_MEDIA_TYPES.VIDEO]: VideoIcon,
 }
 
+/**
+ * Secciones cuya vertical se enseña COMPLETA en las tarjetas, sin recortarla al marco 4:5. Las demás se recortan
+ * por arriba (lo importante de una felicitación es la cara); en una LISTA eso esconde los últimos lugares.
+ * Para sumar otra sección de lista, agregar aquí su llave.
+ */
+export const WHOLE_VERTICAL_SECTIONS: string[] = [
+	/* El Top 10 de Zermat (dic-2026): los 10 lugares en una sola pieza */
+	'zermat_top10_list',
+]
+
+/** ¿Esta sección enseña su vertical completa? Acepta la llave de la sección (del plan o de `newsletter_section`). */
+export const showsWholeVertical = (sectionKey?: string | null): boolean =>
+	!!sectionKey && WHOLE_VERTICAL_SECTIONS.includes(sectionKey.toString())
+
 export interface PostMedia {
 	image?: EypleaseFile
 	imageSquare?: EypleaseFile

@@ -14,7 +14,7 @@ import RegeneratePhotoDialog from '@/pages/Posts/components/PostsTray/Regenerate
 import usePostActions from '@/pages/Posts/hooks/usePostActions'
 import {
     canMarkPostAsSent, getAvailableMediaTypes, getPostMedia, getPostMediaFile, isFormatRegenerating, isImageRegenerating, isPostSent,
-    MEDIA_TYPE_LABELS, MEDIA_TYPE_ORDER, POST_MEDIA_TYPES, PostMediaType, PostVersionGroup, regeneratingLabel,
+    MEDIA_TYPE_LABELS, MEDIA_TYPE_ORDER, POST_MEDIA_TYPES, PostMediaType, PostVersionGroup, regeneratingLabel, showsWholeVertical,
 } from '@/pages/Posts/lib'
 import { HOY_POSTS_KEY } from '../hooks/useSectionPosts'
 import { UnitGroup } from '../hooks/useUnitToday'
@@ -141,6 +141,10 @@ const UnitGroupCard = ({ group, patchPost, index = 0 }: Props) => {
     }
 
     const showVideo = activeFormat === POST_MEDIA_TYPES.VIDEO && !!media.video
+    /* Una lista (el Top 10 de Zermat) se ve COMPLETA dentro del marco, con su propio fondo difuminado a los lados, y sin
+       el nombre encima: recortada o tapada por abajo escondía los últimos lugares. Las demás secciones, como siempre. */
+    const whole = !showVideo && activeFormat === POST_MEDIA_TYPES.IMAGE
+        && (showsWholeVertical(group.key) || showsWholeVertical(post.newsletter_section?.sectionKey))
     /* Sin su foto la pieza sale con el avatar, pero ES una pieza: se ve completa y se comparte igual (a muchas no les pasan
        la foto). El aviso va en la esquina, sin taparla (David, 3-dic-2026: de dos opciones eligió «la A (esquina)»). */
     const photoNotice = needsPhoto && !regenerating
@@ -176,11 +180,16 @@ const UnitGroupCard = ({ group, patchPost, index = 0 }: Props) => {
                         {poster && <img src={poster.url} alt="" aria-hidden className="absolute inset-0 size-full scale-110 object-cover opacity-70 blur-xl" />}
                         <video key={media.video!.id} src={media.video!.url} controls playsInline poster={poster?.url} className="hoy-piece absolute inset-0 size-full object-contain" />
                     </>
+                ) : activeFile && whole ? (
+                    <>
+                        <img src={activeFile.url} alt="" aria-hidden loading="lazy" draggable={false} className="absolute inset-0 size-full scale-110 object-cover opacity-70 blur-xl" />
+                        <img key={activeFile.id} src={activeFile.url} alt={post.title} loading="lazy" draggable={false} className="hoy-piece absolute inset-0 size-full object-contain" />
+                    </>
                 ) : activeFile && (
                     <img key={activeFile.id} src={activeFile.url} alt={post.title} loading="lazy" draggable={false} className="hoy-piece absolute inset-0 size-full object-cover object-top" />
                 )}
 
-                {!showVideo && (
+                {!showVideo && !whole && (
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] bg-linear-to-t from-black/75 to-transparent px-4 pt-16 pb-3.5 text-white [text-shadow:0_2px_12px_rgba(0,0,0,.7)]">
                         <b className="block text-[16px] font-extrabold tracking-tight">{personName(post)}</b>
                         {post.vendorable && <small className="text-[12px] opacity-85">{post.title}</small>}
