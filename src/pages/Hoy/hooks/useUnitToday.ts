@@ -55,7 +55,8 @@ export const buildUnitGroups = (key: string, label: string, posts: IPost[], toda
     return Object.entries(buckets).map(([bucket, items]) => {
         const [stage, day, groupKey] = bucket.split('|') as [UnitGroup['stage'], string, string]
         const pieces = groupPostVersions(items)
-        const months = new Set(items.map(post => post.newsletter_date ?? ''))
+        /* Sólo año-mes: el DÍA de `newsletter_date` lo usa la API para separar escalones o lugares de la misma persona */
+        const months = new Set(items.map(post => (post.newsletter_date ?? '').slice(0, 7)))
         return {
             id: `${key}-${bucket}`,
             key,

@@ -218,8 +218,11 @@ export const splitPostsByStage = (posts: IPost[]): PostsSection[] => {
 	const tramo = (key: PostsSection['key'], lista: IPost[], prefijo: string, sinMes: string): PostsSection => {
 		/* Sólo se nombra el mes si TODAS las piezas del tramo son del mismo. Un
 		   listado que mezclara dos cierres saldría rotulado con el de la primera,
-		   y un rótulo que miente es peor que uno genérico. */
-		const meses = new Set(lista.map(post => post.newsletter_date ?? ''))
+		   y un rótulo que miente es peor que uno genérico.
+		   Se compara sólo año-mes: la API usa el DÍA de `newsletter_date` para
+		   distinguir escalones o lugares de una misma persona en el mes (día 1, 2,
+		   3…), y con la fecha completa un mismo mes contaba como varios. */
+		const meses = new Set(lista.map(post => (post.newsletter_date ?? '').slice(0, 7)))
 		const mes = meses.size === 1 ? nombreDeMes([...meses][0]) : ''
 		return { key, title: mes ? `${prefijo} ${mes}` : sinMes, posts: lista }
 	}
