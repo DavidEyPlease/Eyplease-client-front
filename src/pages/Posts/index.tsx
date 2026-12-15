@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
 
 import RestrictedSectionNotice from '@/components/billing/enforcement/RestrictedSectionNotice'
 import { useBillingEnforcement } from '@/components/billing/enforcement/context'
@@ -33,27 +34,53 @@ const PostsPage = () => {
 	const [pollInterval, setPollInterval] = useState<number | false>(false)
 
 	const mainSection = filters.post_type as MainPostSectionTypes
-	const { sections, getDefaultSection } = usePostSections(mainSection)
+	const { mainSections, sections, getDefaultSection } = usePostSections(mainSection)
 
 	const { isFeatureRestricted, requestFeature } = useBillingEnforcement()
 	/* Con cumpleaños cerrados no se pide la lista: la API respondería 403 igual */
 	const birthdaysRestricted = isFeatureRestricted(BillingRestrictedFeature.BIRTHDAY_POSTS) && isBirthdaySection(filters.section)
 
+	/* Un aviso abre su sección (`/posts?section=…&mainSection=…`, lo arma `Notifications/destino.ts`). El ámbito, el que
+	   traiga el aviso si esa sección está ahí; si no, el primero del plan que la tenga. Se aplica y se quita de la
+	   dirección: así el mismo aviso, tocado otra vez, vuelve a abrirla aunque ella haya cambiado de sección. Una sección
+	   que su plan no tiene se ignora y Publicaciones abre como siempre. Mientras esté en la dirección, los dos efectos de
+	   abajo no eligen sección por su cuenta. */
+	const [searchParams, setSearchParams] = useSearchParams()
+	const requestedSection = searchParams.get('section')
+	const [sectionPicked, setSectionPicked] = useState(false)
+	useEffect(() => {
+		if (!requestedSection || !mainSections.length) return
+		const hasIt = (scope: string | null) => !!scope && !!mainSections
+			.find(access => access.permission_key.toString() === scope)?.custom_permissions
+			?.some(section => section.key.toString() === requestedSection)
+		const requestedScope = searchParams.get('mainSection')
+		const scope = hasIt(requestedScope) ? requestedScope : mainSections.map(access => access.permission_key.toString()).find(hasIt)
+		if (scope) {
+			setFilters({ post_type: scope as MainPostSectionTypes, section: requestedSection as PostSectionTypes })
+			setSectionPicked(true)
+		}
+		setSearchParams(params => {
+			params.delete('section')
+			params.delete('mainSection')
+			return params
+		}, { replace: true })
+	}, [requestedSection, searchParams, mainSections, setFilters, setSearchParams])
+
 	// El filtro inicial del store es fijo: si el plan no incluye esa sección, se cae a la primera disponible.
 	useEffect(() => {
+		if (requestedSection) return
 		if (!sections.length) return
 		if (sections.some(section => section.key.toString() === filters.section.toString())) return
 		setFilters({ section: getDefaultSection(mainSection) })
-	}, [sections, filters.section, mainSection, getDefaultSection, setFilters])
+	}, [requestedSection, sections, filters.section, mainSection, getDefaultSection, setFilters])
 
 	/* Abre en la primera sección que tenga piezas (David, 1-dic-2026: «entré y me sale vacía»). Antes abría siempre en
 	   Cumpleaños y, a principio de mes o un día sin cumpleaños, se veía vacía aunque otras secciones tuvieran piezas.
 	   Se sabe con las mismas peticiones del Hoy (misma caché). Sólo al entrar o al cambiar de ámbito: si ella elige una
 	   sección, o llega con una (desde Hoy «Ver todo el mes»), se respeta. */
 	const conPiezas = useSectionPosts(mainSection)
-	const [sectionPicked, setSectionPicked] = useState(false)
 	useEffect(() => {
-		if (sectionPicked || conPiezas.loading || !conPiezas.sections.length) return
+		if (requestedSection || sectionPicked || conPiezas.loading || !conPiezas.sections.length) return
 		const piecesIn = (index: number) => (conPiezas.postsBySection[index] ?? []).length
 		const current = conPiezas.sections.findIndex(section => section.key.toString() === filters.section.toString())
 		if (current < 0 || piecesIn(current) === 0) {
@@ -61,7 +88,7 @@ const PostsPage = () => {
 			if (first >= 0) setFilters({ section: conPiezas.sections[first].key.toString() as PostSectionTypes })
 		}
 		setSectionPicked(true)
-	}, [sectionPicked, conPiezas.loading, conPiezas.sections, conPiezas.postsBySection, filters.section, setFilters])
+	}, [requestedSection, sectionPicked, conPiezas.loading, conPiezas.sections, conPiezas.postsBySection, filters.section, setFilters])
 
 	const {
 		data,

@@ -21,6 +21,22 @@ const APP_LINK_EN_LA_WEB: Record<string, string> = {
 
 const sinAcentos = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
 
+/** Los \u00e1mbitos de Publicaciones (`MainPostSectionTypes`) que un aviso puede pedir con `mainSection=` */
+const AMBITOS = ['unity', 'clients', 'directors']
+
+/**
+ * Un aviso de piezas (`/news` + `navigateParam` = la secci\u00f3n) abre Publicaciones con ESA secci\u00f3n: `/posts?section=\u2026`
+ * (lo lee `pages/Posts`). El \u00e1mbito viaja si el aviso lo trae (`navigateQueryParams: 'title=\u2026&mainSection=clients'`);
+ * si no, Publicaciones lo deduce del plan. Sin secci\u00f3n, Publicaciones tal cual, como antes.
+ */
+const publicaciones = (seccion: string, queryParams: unknown): string => {
+    if (!seccion) return APP_ROUTES.POSTS.LIST
+    const query = new URLSearchParams({ section: seccion })
+    const ambito = new URLSearchParams(typeof queryParams === 'string' ? queryParams.replace(/^\?/, '') : '').get('mainSection')
+    if (ambito && AMBITOS.includes(ambito)) query.set('mainSection', ambito)
+    return `${APP_ROUTES.POSTS.LIST}?${query}`
+}
+
 /** La liga de un aviso del equipo: una página web se abre aparte; una `app://` va a su sección de la web */
 const destinoDeLiga = (link: unknown): Destino | null => {
     if (typeof link !== 'string' || !link.trim()) return null
@@ -42,11 +58,16 @@ const destinoDeLiga = (link: unknown): Destino | null => {
 export const destinoEnLaWeb = (data: INotification['data']): Destino | null => {
     const param = data?.navigateParam ? String(data.navigateParam) : ''
     const ruta = (r: string): Destino => ({ ruta: r })
-    switch (data?.navigateTo ?? data?.page) {
+    const navigateTo = data?.navigateTo ?? data?.page
+    /* La sección también puede venir en la ruta (`/news/early`), como la arma la app */
+    if (typeof navigateTo === 'string' && navigateTo.startsWith('/news/')) {
+        return ruta(publicaciones(navigateTo.slice('/news/'.length).split(/[/?#]/)[0], data?.navigateQueryParams))
+    }
+    switch (navigateTo) {
         /* La presentación regresa sola al listado si el tema no tiene una */
         case '/training-detail': return ruta(param ? APP_ROUTES.TRAININGS.WEB.replace(':id', encodeURIComponent(param)) : APP_ROUTES.TRAININGS.LIST)
         case '/training': return ruta(APP_ROUTES.TRAININGS.LIST)
-        case '/news': return ruta(APP_ROUTES.POSTS.LIST)
+        case '/news': return ruta(publicaciones(param, data?.navigateQueryParams))
         case '/tools': return ruta(APP_ROUTES.TOOLS)
         /* Los pedidos de diseño: en la app viven en Guardados; en la web, en Servicios */
         case '/services':
