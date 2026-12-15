@@ -19,8 +19,57 @@ const now = new Date()
 const iso = (daysAgo = 0) => new Date(now.getTime() - daysAgo * 86400000).toISOString()
 const month = (back = 0) => { const d = new Date(now.getFullYear(), now.getMonth() - back, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01` }
 
+/*
+ * `plan=zermat&top10=1` (15-dic-2026): el Plan Zermat con las tres secciones del Top 10, que todavía no existen en
+ * producción, y sus avisos en la campana. Para ver en local que la lista vertical sale COMPLETA (Hoy y Publicaciones),
+ * que el rótulo «Actualizado en vivo · {mes}» no pierde el mes con piezas de días distintos y que el aviso abre su
+ * sección. Se queda en la sesión hasta abrir otro `plan=`.
+ */
+const TOP10_SECTIONS = [
+    { key: 'zermat_top10_list', label: 'Top 10' },
+    { key: 'zermat_top10_in', label: 'Entró al Top 10' },
+    { key: 'zermat_top10_podium', label: 'Podio del Top 10' },
+]
+const top10Params = new URLSearchParams(location.search)
+if (top10Params.get('top10') === '1') sessionStorage.setItem('cuentas:top10', '1')
+else if (top10Params.has('plan')) sessionStorage.removeItem('cuentas:top10')
+const CON_TOP10 = sessionStorage.getItem('cuentas:top10') === '1'
+if (CON_TOP10) {
+    const unity = PLANS.find(p => p.id === 'zermat-demo')?.accesses.find(access => access.permission_key === 'unity')
+    if (unity) unity.custom_permissions = [...(unity.custom_permissions as Array<{ key: string, label: string }>), ...TOP10_SECTIONS]
+}
+/** Un día de este mes (`YYYY-MM-DD`): la API usa el día de `newsletter_date` para separar lugares de la misma persona */
+const dayOfMonth = (day: number) => `${month(0).slice(0, 8)}${String(day).padStart(2, '0')}`
+/** Los avisos de la campana con `top10=1`: los dos llevan a su sección */
+const TOP10_AVISOS = [
+    { navigateParam: 'zermat_top10_list', title: 'Así va el Top 10 de tu grupo', description: 'Ya está la lista de esta semana.', label: 'Top 10' },
+    { navigateParam: 'zermat_top10_podium', title: 'Ana Valadez Ángeles subió al podio', description: 'Su pieza ya está lista para compartir.', label: 'Podio del Top 10' },
+].map(({ navigateParam, title, description, label }) => ({
+    id: `aviso-${navigateParam}`, created_at: iso(0), updated_at: iso(0), read_at: null,
+    data: { title, description, navigateTo: '/news', navigateParam, navigateQueryParams: `title=${label}` },
+}))
+
+/** La lista de 10 de ejemplo: el 10.º lugar va hasta abajo, así que si la tarjeta la recorta se nota */
+const listPiece = (title: string, hue: number, ratio: '9:16' | '1:1') => {
+    const square = ratio === '1:1'
+    const h = square ? 1080 : 1920
+    const top = square ? 190 : 330
+    const step = square ? 84 : 152
+    const rows = Array.from({ length: 10 }, (_, i) => {
+        const y = top + i * step
+        const name = `${i + 1}. ${PEOPLE[i % PEOPLE.length].split(' ')[0]} ${String.fromCharCode(65 + i)}.`
+        const amount = `$${(9800 - i * 640).toLocaleString('es-MX')}`
+        return `<text x="110" y="${y}" font-family="Inter,Arial" font-size="${square ? 46 : 58}" font-weight="700" fill="#fff">${name}</text>`
+            + `<text x="970" y="${y}" font-family="Inter,Arial" font-size="${square ? 42 : 52}" fill="rgba(255,255,255,.85)" text-anchor="end">${amount}</text>`
+    }).join('')
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 ${h}"><rect width="1080" height="${h}" fill="hsl(${hue},65%,32%)"/>`
+        + `<text x="540" y="${square ? 100 : 180}" font-family="Inter,Arial" font-size="${square ? 54 : 64}" font-weight="800" fill="#fff" text-anchor="middle">${title}</text>${rows}`
+        + `<text x="540" y="${h - 40}" font-family="Inter,Arial" font-size="28" fill="rgba(255,255,255,.6)" text-anchor="middle">PIEZA DE EJEMPLO · EL 10.º LUGAR VA JUSTO ARRIBA</text></svg>`
+    return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
+}
+
 /** Pieza de ejemplo: un SVG con el nombre de la sección y de la persona, en la proporción del artefacto. */
-const piece = (title: string, subtitle: string, hue: number, ratio: '4:5' | '1:1' | '9:16' = '4:5', avatar = false) => {
+const piece =(title: string, subtitle: string, hue: number, ratio: '4:5' | '1:1' | '9:16' = '4:5', avatar = false) => {
     const h = ratio === '4:5' ? 1350 : ratio === '1:1' ? 1080 : 1920
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 ${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue},70%,45%)"/><stop offset="1" stop-color="hsl(${(hue + 60) % 360},75%,30%)"/></linearGradient></defs><rect width="1080" height="${h}" fill="url(#g)"/><circle cx="540" cy="${h * 0.36}" r="200" fill="rgba(255,255,255,.18)"/>${avatar ? `<clipPath id="c"><circle cx="540" cy="${h * 0.36}" r="200"/></clipPath><g clip-path="url(#c)" fill="rgba(255,255,255,.5)"><circle cx="540" cy="${h * 0.36 - 45}" r="80"/><ellipse cx="540" cy="${h * 0.36 + 175}" rx="155" ry="125"/></g>` : ''}<text x="540" y="${h * 0.64}" font-family="Inter,Arial" font-size="74" font-weight="800" fill="#fff" text-anchor="middle">${title}</text><text x="540" y="${h * 0.64 + 86}" font-family="Inter,Arial" font-size="44" fill="rgba(255,255,255,.85)" text-anchor="middle">${subtitle}</text><text x="540" y="${h - 60}" font-family="Inter,Arial" font-size="30" fill="rgba(255,255,255,.6)" text-anchor="middle">PIEZA DE EJEMPLO</text></svg>`
     return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
@@ -59,6 +108,45 @@ const postsFor = (plan: DemoPlan, section: string): unknown[] => {
         newsletter_section: null,
         version_key: null, version_label: null, version_group: null,
     })
+
+    /* El Top 10 de Zermat (`top10=1`): la lista sin persona, una por alcance; Entró y Podio con el día de la pieza
+       distinto en cada una (el truco de la API), todas en vivo hoy */
+    if (section === 'zermat_top10_list') {
+        return (['grupo', 'red'] as const).map((alcance, index) => {
+            const title = `Así va el Top 10 de ${alcance === 'grupo' ? 'mi grupo' : 'toda la red'}`
+            return {
+                ...base(index, ''),
+                id: `post-${section}-${alcance}`,
+                title,
+                vendorable: null,
+                newsletter_section: { sectionKey: section, name: label },
+                group_key: `zermat-top10-lista-${alcance}`,
+                group_label: alcance === 'grupo' ? 'Top 10 de mi grupo' : 'Top 10 de toda la red',
+                created_at: iso(0),
+                shared_at: null,
+                files: [
+                    file(`post-${section}-${alcance}`, listPiece(title, (hue + index * 50) % 360, '9:16')),
+                    file(`post-${section}-${alcance}-sq`, listPiece(title, (hue + index * 50) % 360, '1:1'), 'image_square'),
+                ],
+                newsletter_date: dayOfMonth(index + 7),
+                live_event_at: iso(0),
+            }
+        })
+    }
+    if (section === 'zermat_top10_in' || section === 'zermat_top10_podium') {
+        const podium = section === 'zermat_top10_podium'
+        return PEOPLE.slice(0, 3).map((name, index) => ({
+            ...base(index, name),
+            id: `post-${section}-${index}`,
+            title: podium ? `${name} subió al ${index + 1}.º lugar` : `${name} entró al Top 10`,
+            newsletter_section: { sectionKey: section, name: label },
+            created_at: iso(0),
+            shared_at: null,
+            files: [file(`post-${section}-${index}`, piece(label, name, hue, '9:16', true))],
+            newsletter_date: dayOfMonth(podium ? index + 1 : 1),
+            live_event_at: iso(0),
+        }))
+    }
 
     if (section.includes('birthdays')) {
         return PEOPLE.slice(0, 4).map((name, index) => ({
@@ -1009,7 +1097,7 @@ export const installMockApi = (plan: DemoPlan, role: 'director' | 'consultant', 
                 response = found ? respond({ ...found, rows: found.scope === 'unit' ? rows.map(withNickname) : [] }) : respond(null, 404)
             }
         }
-        else if (path === '/users/notifications') response = respond(page([]))
+        else if (path === '/users/notifications') response = respond(page(CON_TOP10 && isZermat(actual) ? TOP10_AVISOS : []))
         else if (path === '/reports/uploads') {
             // Todos los reportes cargados menos el último de cada boletín: así se ve el aviso de «falta uno»
             const uploads = (utilData.newsletters as Array<{ code: string, sections: Array<{ id: string, name: string, canImported: number }> }>)
