@@ -68,6 +68,7 @@ export const GalleryList = ({ vendorRole, memberLabel = 'vendedora' }: { vendorR
                     <div className="min-w-60 flex-1">
                         <SearchInput
                             placeholder="Buscar por nombre o cuenta…"
+                            live
                             onSubmitSearch={(e) => setFilters({ search: e })}
                         />
                     </div>

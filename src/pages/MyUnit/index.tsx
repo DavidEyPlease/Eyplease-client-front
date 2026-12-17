@@ -28,6 +28,9 @@ const TAG = 'inline-flex h-[22px] items-center rounded-full px-2.5 text-[10.5px]
 
 /* «Todas» es la lista entera con la foto de cada una (lo que era Galería, 1-dic-2026); las otras, quienes tienen
    reconocimientos este mes */
+/* Minúsculas y sin acentos, para que «maria» encuentre «María» */
+const plain = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es-MX').trim()
+
 type Filter = 'all' | 'unsent' | 'no-photo' | 'directory'
 const FILTERS: Array<{ key: Filter, label: string }> = [
     { key: 'all', label: 'Este mes' },
@@ -117,10 +120,12 @@ const MyUnitPage = () => {
     /* La página nace con el marco nuevo: con el de siempre esto es Publicaciones */
     if (!isNewShell()) return <Navigate to={APP_ROUTES.POSTS.LIST} replace />
 
-    const term = search.trim().toLocaleLowerCase('es-MX')
+    /* Busca cada palabra en cualquier parte del nombre o del apodo, sin importar acentos: «eugenia lopez» encuentra a
+       «María Eugenia Martínez López» */
+    const words = plain(search).split(/\s+/).filter(Boolean)
     const visible = people.filter(person =>
         (filter === 'all' || (filter === 'unsent' ? person.unsent > 0 : person.noPhoto))
-        && (!term || `${person.name} ${person.nickname ?? ''}`.toLocaleLowerCase('es-MX').includes(term)),
+        && (!words.length || words.every(word => plain(`${person.name} ${person.nickname ?? ''}`).includes(word))),
     )
     if (order === 'az') visible.sort((a, b) => shownName(a.name, a.nickname).localeCompare(shownName(b.name, b.nickname), 'es', { sensitivity: 'base' }))
 
