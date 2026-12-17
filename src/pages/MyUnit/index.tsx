@@ -36,6 +36,17 @@ const FILTERS: Array<{ key: Filter, label: string }> = [
     { key: 'directory', label: 'Todas' },
 ]
 
+/* El orden de la lista: primero a quien más se le debe, o por nombre (lo pidió David, 17-dic-2026). Se recuerda. */
+type Order = 'pending' | 'az'
+const ORDERS: Array<{ key: Order, label: string }> = [
+    { key: 'pending', label: 'Pendientes' },
+    { key: 'az', label: 'A–Z' },
+]
+const ORDER_KEY = 'mi-unidad-orden'
+const savedOrder = (): Order => {
+    try { return localStorage.getItem(ORDER_KEY) === 'az' ? 'az' : 'pending' } catch { return 'pending' }
+}
+
 interface Person {
     id: string
     name: string
@@ -67,6 +78,11 @@ const MyUnitPage = () => {
     const [searchParams] = useSearchParams()
     const [filter, setFilter] = useState<Filter>(() => withPhotos && searchParams.get('vista') === 'todas' ? 'directory' : 'all')
     const [search, setSearch] = useState('')
+    const [order, setOrder] = useState<Order>(savedOrder)
+    const chooseOrder = (next: Order) => {
+        setOrder(next)
+        try { localStorage.setItem(ORDER_KEY, next) } catch { /* sin almacenamiento: sólo dura la visita */ }
+    }
     const [openId, setOpenId] = useState<string | null>(null)
     const [editing, setEditing] = useState(false)
     const directory = useUnitPeople()
@@ -106,6 +122,7 @@ const MyUnitPage = () => {
         (filter === 'all' || (filter === 'unsent' ? person.unsent > 0 : person.noPhoto))
         && (!term || `${person.name} ${person.nickname ?? ''}`.toLocaleLowerCase('es-MX').includes(term)),
     )
+    if (order === 'az') visible.sort((a, b) => shownName(a.name, a.nickname).localeCompare(shownName(b.name, b.nickname), 'es', { sensitivity: 'base' }))
 
     const opened = people.find(person => person.id === openId) ?? null
     const today = dayKey(new Date())
@@ -150,6 +167,13 @@ const MyUnitPage = () => {
                         <SearchIcon className="size-[15px] text-muted-foreground" />
                         <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Buscar por nombre" className="w-36 bg-transparent outline-none placeholder:text-muted-foreground" />
                     </label>}
+                    {filter !== 'directory' && <div className="inline-flex rounded-xl bg-foreground/5 p-[3px]" role="group" aria-label="Ordenar">
+                        {ORDERS.map(item => (
+                            <button key={item.key} type="button" aria-pressed={order === item.key} onClick={() => chooseOrder(item.key)} className={cn('h-[30px] cursor-pointer rounded-[9px] px-3 text-[12px] font-bold transition-colors', order === item.key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
+                                {item.label}
+                            </button>
+                        ))}
+                    </div>}
                     <div className="inline-flex rounded-xl bg-foreground/5 p-[3px]">
                         {FILTERS.filter(item => item.key !== 'directory' || withPhotos).map(item => (
                             <button key={item.key} type="button" onClick={() => setFilter(item.key)} className={cn('h-[30px] cursor-pointer rounded-[9px] px-3 text-[12px] font-bold transition-colors', filter === item.key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
