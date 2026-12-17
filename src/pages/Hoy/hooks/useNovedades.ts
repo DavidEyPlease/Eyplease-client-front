@@ -12,16 +12,7 @@ import { TOOL_SECTIONS_ORDER } from '@/pages/Tools/utils'
 import HttpService from '@/services/http'
 import useAuthStore from '@/store/auth'
 import { isImage } from '@/utils'
-
-/** En un anillo no cabe «Publicación de Redes Sociales»: aquí van los nombres cortos, los de la app. */
-export const NOVEDADES_LABELS: Record<ToolSectionTypes, string> = {
-    [ToolSectionTypes.PROPOSALS]: 'Propuestas',
-    [ToolSectionTypes.PRODUCTS]: 'Productos',
-    [ToolSectionTypes.GET_STARTED]: 'Inicia',
-    [ToolSectionTypes.STAY_INFORMED]: 'Entérate Ya',
-    [ToolSectionTypes.LEARN]: 'Publicaciones',
-    [ToolSectionTypes.EXPLAIN]: 'Historias',
-}
+import { companyToolSection } from '@/utils/company'
 
 /** Lo mínimo que el visor necesita de una pieza: lo cumplen la biblioteca y los guardados. */
 export type StoryItem = Pick<ITool, 'id' | 'title' | 'files' | 'created_at'>
@@ -89,14 +80,15 @@ const useNovedades = () => {
                 const firstImage = items.flatMap(item => item.files).find(file => isImage(file.ext))
                 return {
                     key: section,
-                    label: NOVEDADES_LABELS[section],
+                    // En un anillo no cabe «Publicación de Redes Sociales»: el corto, y el de SU empresa (Zermat: «Invita»)
+                    label: companyToolSection(user, section, true),
                     items,
                     cover: firstImage?.url ?? null,
                     today: items.filter(item => isToday(item.created_at)).length,
                 }
             })
             .filter(section => section.items.length > 0),
-        [sections, itemsBySection],
+        [sections, itemsBySection, user],
     )
 
     return { novedades, loading, hasLibrary: sections.length > 0 }

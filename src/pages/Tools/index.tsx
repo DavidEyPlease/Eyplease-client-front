@@ -9,7 +9,6 @@ import SearchInput from "@/components/generics/SearchInput"
 import { IconTools } from "@/components/Svg/IconTools"
 import { Badge } from "@/components/ui/badge"
 import { API_ROUTES } from "@/constants/api"
-import { MAP_TOOLS_SECTIONS } from "@/constants/app"
 import useAuth from "@/hooks/useAuth"
 import useInfiniteListQuery from "@/hooks/useInfiniteListQuery"
 import { BillingRestrictedFeature } from "@/interfaces/billing"
@@ -22,9 +21,11 @@ import useMasonryColumns from "./hooks/useMasonryColumns"
 import PageHead from '@/layouts/TopShell/PageHead'
 import { isNewShell } from '@/layouts/TopShell/useNewShell'
 import { cn } from "@/lib/utils"
+import { useCompany } from "@/utils/company"
 
 const ToolsPage = () => {
     const { hasAccess } = useAuth()
+    const { section: sectionName } = useCompany()
     const { filters, setFilters, getListQueryKey } = useToolsStore(state => state)
 
     const listQueryKey = getListQueryKey()
@@ -94,7 +95,7 @@ const ToolsPage = () => {
             </div>
 
             <div className="flex items-center gap-2.5">
-                <h2 className="text-lg font-extrabold tracking-tight">{MAP_TOOLS_SECTIONS[filters.section]}</h2>
+                <h2 className="text-lg font-extrabold tracking-tight">{sectionName(filters.section)}</h2>
                 {displayTotal > 0 && (
                     <Badge
                         variant="outline"

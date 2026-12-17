@@ -35,6 +35,11 @@ export interface IAuthUser {
     company_features?: Partial<Record<import('@/utils/company').CompanyFeature, boolean>>
     /** Cómo nombra su empresa a su gente («grupo», «unidad»…). Se lee con `useCompany().t()`. */
     company_terms?: Partial<Record<import('@/utils/company').CompanyTerm, string>>
+    /**
+     * Cómo se llama cada sección de su Biblioteca en su empresa (la API: `Companies::toolsSections`; Zermat: «Invita»).
+     * Se lee con `useCompany().section()`. Sin el dato, los de siempre.
+     */
+    company_tools_sections?: Partial<Record<import('./tools').ToolSectionTypes, { name: string, short_name: string }>>
     /** Términos y condiciones vigentes y si ya los aceptó (TermsService de la API). Sin aceptar, `TermsGate` se los pide. */
     terms?: IAuthUserTerms
     canva_connected: boolean

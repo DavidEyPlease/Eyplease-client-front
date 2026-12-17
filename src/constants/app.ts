@@ -212,13 +212,27 @@ export const MAP_STATUS_USER_REQUEST_SERVICES = {
     [UserRequestStatusTypes.PENDING_CORRECTION]: 'En corrección',
 }
 
-export const MAP_TOOLS_SECTIONS = {
+/**
+ * Los nombres de siempre de las secciones de la Biblioteca. Son el RESPALDO: el nombre que ve cada clienta lo manda la API
+ * por empresa en `/me` (`company_tools_sections`; Zermat: «Invita») y se lee con `useCompany().section()`.
+ */
+export const MAP_TOOLS_SECTIONS: Record<ToolSectionTypes, string> = {
     [ToolSectionTypes.STAY_INFORMED]: 'Entérate Ya',
     [ToolSectionTypes.EXPLAIN]: 'Historia en Redes Sociales',
     [ToolSectionTypes.LEARN]: 'Publicación de Redes Sociales',
     [ToolSectionTypes.PROPOSALS]: 'Propuestas',
     [ToolSectionTypes.PRODUCTS]: 'Productos',
     [ToolSectionTypes.GET_STARTED]: 'Inicia',
+}
+
+/** Los cortos, los de la app: en un anillo de Novedades no cabe «Publicación de Redes Sociales». También son respaldo. */
+export const MAP_TOOLS_SECTIONS_SHORT: Record<ToolSectionTypes, string> = {
+    [ToolSectionTypes.PROPOSALS]: 'Propuestas',
+    [ToolSectionTypes.PRODUCTS]: 'Productos',
+    [ToolSectionTypes.GET_STARTED]: 'Inicia',
+    [ToolSectionTypes.STAY_INFORMED]: 'Entérate Ya',
+    [ToolSectionTypes.LEARN]: 'Publicaciones',
+    [ToolSectionTypes.EXPLAIN]: 'Historias',
 }
 
 export const MAP_MAIN_POSTS_SECTIONS = {

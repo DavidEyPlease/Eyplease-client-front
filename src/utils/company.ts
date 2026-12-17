@@ -1,12 +1,14 @@
-import { APP_ROUTES } from '@/constants/app'
+import { APP_ROUTES, MAP_TOOLS_SECTIONS, MAP_TOOLS_SECTIONS_SHORT } from '@/constants/app'
 import { IAuthUser } from '@/interfaces/auth'
 import { MenuKeys } from '@/interfaces/common'
+import { ToolSectionTypes } from '@/interfaces/tools'
 import useAuthStore from '@/store/auth'
 
 /**
  * La empresa de venta directa de la cuenta y lo que esa empresa permite. Es el ÚNICO lugar donde la web decide qué es de
  * cada empresa: lo manda la API en `/me` (`company`, `company_features`, `company_terms`, desde `Companies` en la API) y
- * aquí sólo se lee. Una pantalla no pregunta «¿es Mary Kay?»: pregunta `can('strategy')` y dice `t('my_group')`.
+ * aquí sólo se lee. Una pantalla no pregunta «¿es Mary Kay?»: pregunta `can('strategy')`, dice `t('my_group')` y nombra
+ * una sección de la Biblioteca con `section('get_started')` (`company_tools_sections`: en Zermat, «Invita»).
  *
  * Sin los campos (una API anterior al 19-nov-2026) todo es como siempre: Mary Kay, con todo encendido.
  */
@@ -41,7 +43,7 @@ const MARY_KAY_TERMS: Record<CompanyTerm, string> = {
     leader: 'Directora',
 }
 
-type CompanyUser = Pick<IAuthUser, 'company' | 'company_features' | 'company_terms'> | null | undefined
+type CompanyUser = Pick<IAuthUser, 'company' | 'company_features' | 'company_terms' | 'company_tools_sections'> | null | undefined
 
 export const companyOf = (user: CompanyUser): Company => user?.company ?? 'mary_kay'
 
@@ -53,7 +55,16 @@ export const companyCan = (user: CompanyUser, feature: CompanyFeature): boolean 
 export const companyTerm = (user: CompanyUser, term: CompanyTerm): string =>
     user?.company_terms?.[term] ?? MARY_KAY_TERMS[term]
 
-/** Para los componentes: `const { can, t } = useCompany()`. */
+/**
+ * El nombre de una sección de la Biblioteca como lo ve ella: el que manda la API para su empresa (Zermat: «Invita» en vez de
+ * «Inicia») y, si no lo manda (una API anterior), el de siempre. `short`: el corto, el de los anillos de Novedades.
+ */
+export const companyToolSection = (user: CompanyUser, section: ToolSectionTypes, short = false): string => {
+    const names = user?.company_tools_sections?.[section]
+    return (short ? names?.short_name : names?.name) || (short ? MAP_TOOLS_SECTIONS_SHORT : MAP_TOOLS_SECTIONS)[section] || section
+}
+
+/** Para los componentes: `const { can, t, section } = useCompany()`. */
 export const useCompany = () => {
     const user = useAuthStore(state => state.user)
 
@@ -61,6 +72,7 @@ export const useCompany = () => {
         company: companyOf(user),
         can: (feature: CompanyFeature) => companyCan(user, feature),
         t: (term: CompanyTerm) => companyTerm(user, term),
+        section: (section: ToolSectionTypes, short = false) => companyToolSection(user, section, short),
     }
 }
 

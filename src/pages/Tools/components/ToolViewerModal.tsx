@@ -5,11 +5,11 @@ import Button from '@/components/common/Button'
 import IconDownload from '@/components/Svg/IconDownload'
 import { Button as UIButton } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { MAP_TOOLS_SECTIONS } from '@/constants/app'
 import useFiles from '@/hooks/useFiles'
 import { ITool } from '@/interfaces/tools'
 import { cn } from '@/lib/utils'
 import { isImage } from '@/utils'
+import { useCompany } from '@/utils/company'
 import { formatDate } from '@/utils/dates'
 import { buildToolFileName, formatFilesCount, MEDIA_CONTROL_CLASSES, TOOL_SECTION_ICON } from '../utils'
 import ToolMedia from './ToolMedia'
@@ -27,6 +27,7 @@ interface Props {
 
 const ToolViewerModal = ({ item, lock, open, initialIndex, onOpenChange }: Props) => {
     const { executing, downloadFile } = useFiles()
+    const { section: sectionName } = useCompany()
     const [index, setIndex] = useState(initialIndex)
     const [downloadingAll, setDownloadingAll] = useState(false)
 
@@ -121,7 +122,7 @@ const ToolViewerModal = ({ item, lock, open, initialIndex, onOpenChange }: Props
                         </span>
                         <span className={PILL_CLASSES}>
                             <SectionIcon className="size-3" aria-hidden />
-                            {MAP_TOOLS_SECTIONS[item.section]}
+                            {sectionName(item.section)}
                         </span>
                         <span className={PILL_CLASSES}>
                             <LayersIcon className="size-3" aria-hidden />

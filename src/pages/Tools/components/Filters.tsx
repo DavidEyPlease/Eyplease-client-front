@@ -1,10 +1,10 @@
 import { LockIcon } from 'lucide-react'
 
 import FilterChip from '@/components/generics/FilterChip'
-import { MAP_TOOLS_SECTIONS } from '@/constants/app'
 import useAuth from '@/hooks/useAuth'
 import { PermissionKeys } from '@/interfaces/permissions'
 import { IToolsFilters, ToolSectionTypes } from '@/interfaces/tools'
+import { useCompany } from '@/utils/company'
 import { TOOL_SECTION_ICON, TOOL_SECTIONS_ORDER } from '../utils'
 
 const SECTION_PERMISSION: Record<ToolSectionTypes, PermissionKeys> = {
@@ -23,6 +23,8 @@ interface ToolFiltersProps {
 
 const ToolFilters = ({ filters, setFilter }: ToolFiltersProps) => {
     const { hasAccess } = useAuth()
+    // El nombre de su empresa (Zermat: «Invita»), con el de siempre de respaldo
+    const { section: sectionName } = useCompany()
 
     return (
         <div className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -32,7 +34,7 @@ const ToolFilters = ({ filters, setFilter }: ToolFiltersProps) => {
                 return (
                     <FilterChip
                         key={section}
-                        label={MAP_TOOLS_SECTIONS[section]}
+                        label={sectionName(section)}
                         icon={<Icon />}
                         endIcon={!hasAccess(SECTION_PERMISSION[section]) ? <LockIcon className="opacity-60" /> : undefined}
                         active={filters.section === section}

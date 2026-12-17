@@ -254,9 +254,11 @@ const withRedo = (raw: unknown): unknown => {
 }
 
 const TOOL_LABELS: Record<string, string> = { stay_informed: 'Entérate Ya', learn: 'Publicación', explain: 'Historia', products: 'Productos', proposals: 'Propuestas', get_started: 'Inicia' }
-const toolsFor = (section: string) => [0, 1, 2].map(index => ({
+/** Las de Zermat con su nombre (Invita), para que las piezas de ejemplo digan lo mismo que su Biblioteca */
+const ZERMAT_TOOL_LABELS: Record<string, string> = { ...TOOL_LABELS, get_started: 'Invita' }
+const toolsFor = (section: string, labels: Record<string, string> = TOOL_LABELS) => [0, 1, 2].map(index => ({
     id: `tool-${section}-${index}`,
-    title: `${TOOL_LABELS[section] ?? section} ${index + 1}`,
+    title: `${labels[section] ?? section} ${index + 1}`,
     description: 'Pieza de ejemplo de la biblioteca',
     section,
     created_at: iso(index),
@@ -264,7 +266,7 @@ const toolsFor = (section: string) => [0, 1, 2].map(index => ({
     /* La primera es un carrusel de tres: así se prueba la barra por tramos del visor */
     files: (index === 0 ? [1, 2, 3] : [1]).map(n => file(
         `tool-${section}-${index}-${n}`,
-        piece(TOOL_LABELS[section] ?? section, index === 0 ? `Lámina ${n} de 3` : `Novedad ${index + 1}`, (hueOf(section + 'tool') + n * 25) % 360, section === 'learn' ? '4:5' : '9:16'),
+        piece(labels[section] ?? section, index === 0 ? `Lámina ${n} de 3` : `Novedad ${index + 1}`, (hueOf(section + 'tool') + n * 25) % 360, section === 'learn' ? '4:5' : '9:16'),
         null,
     )),
 }))
@@ -393,6 +395,16 @@ const ZERMAT_COMPANY = {
     company: 'zermat',
     company_features: Object.fromEntries(['strategy', 'portal', 'newsletter', 'indicators', 'challenges', 'library', 'trainings', 'events', 'design_requests', 'assistant', 'gift_invites', 'referrals', 'plan_upgrade', 'customers', 'directors', 'regenerate'].map(key => [key, key === 'assistant' || key === 'library'])),
     company_terms: { group: 'grupo', my_group: 'Mi grupo', member: 'persona de tu grupo', members: 'personas de tu grupo', leader: 'líder' },
+    // Cómo se llama cada sección de su Biblioteca (17-dic-2026: «Inicia» es «Invita»). Las de Mary Kay no lo mandan aquí, así
+    // se prueba también el respaldo de la web (una API anterior).
+    company_tools_sections: {
+        stay_informed: { name: 'Entérate Ya', short_name: 'Entérate Ya' },
+        learn: { name: 'Publicación de Redes Sociales', short_name: 'Publicaciones' },
+        explain: { name: 'Historia en Redes Sociales', short_name: 'Historias' },
+        products: { name: 'Productos', short_name: 'Productos' },
+        proposals: { name: 'Propuestas', short_name: 'Propuestas' },
+        get_started: { name: 'Invita', short_name: 'Invita' },
+    },
 }
 const isZermat = (plan: DemoPlan) => PLAN_KEYS[plan.id] === 'zermat'
 
@@ -1046,11 +1058,10 @@ export const installMockApi = (plan: DemoPlan, role: 'director' | 'consultant', 
             savedStore = [entry, ...savedStore.filter(item => item.id !== entry.id)]
             response = respond(entry)
         }
-        // Zermat: su Biblioteca sólo trae lo publicado para su plan; en la demo, todavía nada
-        else if (path === '/tools' && isZermat(plan)) response = respond(page([]))
+        // Zermat: su Biblioteca trae lo publicado para su plan (desde dic-2026 ya tiene piezas), con sus nombres
         else if (path === '/tools') {
             const section = q.get('section') ?? ''
-            response = owned.has(section) ? respond(page(toolsFor(section))) : respond(null, 403)
+            response = owned.has(section) ? respond(page(toolsFor(section, isZermat(plan) ? ZERMAT_TOOL_LABELS : TOOL_LABELS))) : respond(null, 403)
         }
         /* Descargar: llega un archivo de verdad (un SVG), para que «descargar y marcar enviada» se pueda probar */
         else if (path === FILE_PATH) response = new Response(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 135"><rect width="108" height="135" fill="#6C47FF"/></svg>'], { type: 'image/svg+xml' }))
