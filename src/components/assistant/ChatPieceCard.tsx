@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { CheckIcon, DownloadIcon, Loader2Icon, RadioIcon, RefreshCwIcon } from 'lucide-react'
+import { CheckIcon, CopyIcon, DownloadIcon, Loader2Icon, RadioIcon, RefreshCwIcon, Share2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { API_ROUTES } from '@/constants/api'
 import useFiles from '@/hooks/useFiles'
+import usePieceShare, { copyPieceMessage, pieceFileName, toastCopyFailed, toastMessageCopied } from '@/hooks/usePieceShare'
 import useRequestQuery from '@/hooks/useRequestQuery'
 import { IChatPiece, IChatPieceFile } from '@/interfaces/chat'
+import { copyText, IOS_SHARE_HINT, isIOS } from '@/lib/share'
 import { cn } from '@/lib/utils'
 import { HOY_POSTS_KEY } from '@/pages/Hoy/hooks/useSectionPosts'
 import { buildToolFileName } from '@/pages/Tools/utils'
@@ -71,9 +73,35 @@ const ChatPieceCard = ({ piece }: { piece: IChatPiece }) => {
 		setDownloadingAll(false)
 	}
 
+	/* El mensaje que va con la pieza (las metas de Zermat): en el teléfono se comparte junto con la imagen; en la
+	   computadora se copia al bajarla. Sin mensaje, todo como siempre. */
+	const message = piece.share_text || null
+	const pieceShare = usePieceShare(message, file ?? null, pieceFileName(piece.person ?? piece.title, file?.ext ?? 'jpg'))
+
+	const copyMessage = async () => {
+		if (!message) return
+		if (await copyText(message)) toastMessageCopied()
+		else toastCopyFailed()
+	}
+
 	const onDownload = async () => {
 		if (!file) return
-		if (!(await downloadFile(file.uri, fileName(file, piece.files.indexOf(file))))) return
+		/* El mensaje se copia en el mismo toque, antes de bajar la imagen */
+		const copied = copyPieceMessage(message)
+		const arrived = await downloadFile(file.uri, fileName(file, piece.files.indexOf(file)))
+		if (copied && await copied) toastMessageCopied(arrived ? 'Bajé la imagen: pégalo en WhatsApp junto con ella.' : undefined)
+		if (!arrived) return
+		await markSent()
+	}
+
+	/* En el teléfono: la hoja de compartir con la imagen y el mensaje. Si no se pudo, se baja y se copia. */
+	const onShare = async () => {
+		const outcome = await pieceShare.share()
+		if (outcome === 'failed') return onDownload()
+		if (outcome === 'shared') await markSent()
+	}
+
+	const markSent = async () => {
 		if (!piece.can_mark_sent || sharedAt) return
 
 		setSharedAt(new Date().toISOString())
@@ -147,16 +175,29 @@ const ChatPieceCard = ({ piece }: { piece: IChatPiece }) => {
 					</div>
 				)}
 
+				{message && (
+					<p className="line-clamp-2 text-[11.5px] leading-snug whitespace-pre-line text-muted-foreground" title={message}>{message.replace(/\n{2,}/g, '\n')}</p>
+				)}
+
 				<div className="mt-auto flex flex-wrap gap-1.5">
 					<button
 						type="button"
-						onClick={onDownload}
-						disabled={downloading || downloadingAll || piece.is_regenerating}
+						onClick={pieceShare.status === 'ready' ? onShare : onDownload}
+						disabled={downloading || downloadingAll || piece.is_regenerating || pieceShare.status === 'loading'}
 						className="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-lg bg-primary-gradient px-3 py-1.5 text-[12px] font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-default disabled:opacity-60"
 					>
-						{downloading && !downloadingAll ? <Loader2Icon className="size-3.5 animate-spin" /> : <DownloadIcon className="size-3.5" />}
-						Descargar
+						{(downloading && !downloadingAll) || pieceShare.status === 'loading' ? <Loader2Icon className="size-3.5 animate-spin" /> : pieceShare.status === 'ready' ? <Share2Icon className="size-3.5" /> : <DownloadIcon className="size-3.5" />}
+						{pieceShare.status === 'ready' || pieceShare.status === 'loading' ? 'Compartir con el mensaje' : message ? 'Descargar y copiar el mensaje' : 'Descargar'}
 					</button>
+					{message && (
+						<button
+							type="button"
+							onClick={copyMessage}
+							className="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-lg border border-primary px-3 py-1.5 text-[12px] font-semibold text-primary transition-colors hover:bg-primary/5"
+						>
+							<CopyIcon className="size-3.5" /> Copiar mensaje
+						</button>
+					)}
 					{isLibrary && piece.files.length > 1 && (
 						<button
 							type="button"
@@ -169,6 +210,7 @@ const ChatPieceCard = ({ piece }: { piece: IChatPiece }) => {
 						</button>
 					)}
 				</div>
+				{pieceShare.status !== 'off' && isIOS() && <p className="text-[11px] leading-snug text-muted-foreground">{IOS_SHARE_HINT}</p>}
 			</div>
 		</div>
 	)

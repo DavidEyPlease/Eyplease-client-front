@@ -1,13 +1,16 @@
 import { useState } from 'react'
 
 import PrimaryButton from '@/components/common/Button'
+import PieceMessage from '@/components/posts/PieceMessage'
 import { Button } from '@/components/ui/button'
 import useFiles from '@/hooks/useFiles'
+import usePieceShare, { copyPieceMessage, pieceFileName, toastMessageCopied } from '@/hooks/usePieceShare'
 import { IPost } from '@/interfaces/posts'
+import { IOS_SHARE_HINT, isIOS } from '@/lib/share'
 import { cn } from '@/lib/utils'
 import { useCompany } from '@/utils/company'
 import { formatDate } from '@/utils/dates'
-import { CalendarIcon, CheckIcon, DownloadIcon, ImagesIcon, RefreshCwIcon, Undo2Icon } from 'lucide-react'
+import { CalendarIcon, CheckIcon, DownloadIcon, ImagesIcon, RefreshCwIcon, Share2Icon, Undo2Icon } from 'lucide-react'
 import usePostActions from '../../hooks/usePostActions'
 import RegeneratePhotoDialog from './RegeneratePhotoDialog'
 import { canMarkPostAsSent, getAvailableMediaTypes, getPostDate, getPostMediaFile, getPostMediaLabel, isFormatRegenerating, isPostSent, MEDIA_TYPE_ICONS, PostMedia, PostMediaType } from '../../lib'
@@ -55,10 +58,26 @@ const PostDetailInfo = ({ post, media, mediaType }: Props) => {
 	// Con un solo formato el icono es el suyo; con varios, uno que signifique "hay más de uno".
 	const MediaLabelIcon = mediaTypes.length === 1 ? MEDIA_TYPE_ICONS[mediaTypes[0]] : ImagesIcon
 
+	/* El mensaje que va con la pieza (las metas de Zermat): en el teléfono se comparte junto con la imagen; en la
+	   computadora se copia al bajarla. Sin mensaje, todo como siempre. */
+	const message = post.share_text || null
+	const pieceShare = usePieceShare(message, activeFile ?? null, pieceFileName(post.vendorable?.name ?? post.title, activeFile?.ext ?? 'jpg'))
+
 	/* Sólo se marca si el archivo llegó de verdad: un fallo de descarga no es un envío. */
 	const onDownload = async () => {
 		if (!activeFile) return
-		if (await downloadFile(activeFile.uri)) await markAsSentOnDownload(post)
+		/* El mensaje se copia en el mismo toque, antes de bajar la imagen */
+		const copied = copyPieceMessage(message)
+		const arrived = await downloadFile(activeFile.uri)
+		if (copied && await copied) toastMessageCopied(arrived ? 'Bajé la imagen: pégalo en WhatsApp junto con ella.' : undefined)
+		if (arrived) await markAsSentOnDownload(post)
+	}
+
+	/* En el teléfono: la hoja de compartir con la imagen y el mensaje. Si no se pudo, se baja y se copia. */
+	const onShare = async () => {
+		const outcome = await pieceShare.share()
+		if (outcome === 'failed') return onDownload()
+		if (outcome === 'shared') await markAsSentOnDownload(post)
 	}
 
 	return (
@@ -77,6 +96,8 @@ const PostDetailInfo = ({ post, media, mediaType }: Props) => {
 					</span>
 				)}
 			</div>
+
+			{message && <PieceMessage message={message} className="mt-3.5" />}
 
 			<div className="mt-3.5 flex flex-col gap-2">
 				{canMarkPostAsSent(post) && (
@@ -118,18 +139,24 @@ const PostDetailInfo = ({ post, media, mediaType }: Props) => {
 						</Button>
 					)}
 					<PrimaryButton
-						text={
+						text={pieceShare.status === 'ready' ? (
+							<>
+								<Share2Icon className="size-4" />
+								Compartir con el mensaje
+							</>
+						) : (
 							<>
 								<DownloadIcon className="size-4" />
-								Descargar
+								{message ? 'Descargar y copiar el mensaje' : 'Descargar'}
 							</>
-						}
+						)}
 						className="w-full flex-1 justify-center rounded-xl px-3 py-2.5 text-[12.5px]"
-						loading={executing}
+						loading={executing || pieceShare.status === 'loading'}
 						disabled={!activeFile || regenerating}
-						onClick={onDownload}
+						onClick={pieceShare.status === 'ready' ? onShare : onDownload}
 					/>
 				</div>
+				{pieceShare.status !== 'off' && isIOS() && <p className="text-[11.5px] leading-snug text-muted-foreground">{IOS_SHARE_HINT}</p>}
 			</div>
 
 			{needsPhoto && post.vendorable && (

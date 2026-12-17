@@ -90,6 +90,11 @@ export interface IPost {
      */
     group_key?: string | null
     group_label?: string | null
+    /**
+     * El mensaje que va con la pieza al compartirla (las metas de Zermat, 17-dic-2026): «Hola, Ana…» con los números de esa
+     * persona, firmado por la líder. Se copia antes y se manda junto con la imagen. Null (o ausente) en todas las demás.
+     */
+    share_text?: string | null
 }
 
 export interface IPostsFilters {

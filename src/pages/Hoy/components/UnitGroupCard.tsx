@@ -1,13 +1,16 @@
 import { useState } from 'react'
-import { CameraIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon, HeartIcon, RefreshCwIcon } from 'lucide-react'
+import { CameraIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon, HeartIcon, Loader2Icon, RefreshCwIcon, Share2Icon } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { IconBySection } from '@/components/generics/IconBySection'
+import PieceMessage from '@/components/posts/PieceMessage'
 import useFiles from '@/hooks/useFiles'
+import usePieceShare, { copyPieceMessage, pieceFileName, toastMessageCopied } from '@/hooks/usePieceShare'
 import { NewsletterSectionKeys } from '@/interfaces/common'
 import { PermissionKeys } from '@/interfaces/permissions'
 import { IPost, PostTypes } from '@/interfaces/posts'
+import { IOS_SHARE_HINT, isIOS } from '@/lib/share'
 import { cn } from '@/lib/utils'
 import { useCompany } from '@/utils/company'
 import RegeneratePhotoDialog from '@/pages/Posts/components/PostsTray/RegeneratePhotoDialog'
@@ -92,13 +95,32 @@ const UnitGroupCard = ({ group, patchPost, index = 0 }: Props) => {
 
     const go = (step: number) => setPosition((current + step + total) % total)
 
+    /* El mensaje que va con la pieza (las metas de Zermat): en el teléfono se comparte junto con la imagen; en la
+       computadora se copia al bajarla. Sin mensaje, todo como siempre. */
+    const message = post.share_text || null
+    const pieceShare = usePieceShare(message, activeFile ?? null, pieceFileName(personName(post), activeFile?.ext ?? 'jpg'))
+    const withSheet = pieceShare.status !== 'off'
+
     const onDownload = async () => {
         if (!activeFile || regenerating || busy) return
+        /* El mensaje se copia en el mismo toque, antes de bajar la imagen */
+        const copied = copyPieceMessage(message)
         setBusy('one')
         const arrived = await downloadFile(activeFile.uri)
         setBusy(null)
+        if (copied && await copied) toastMessageCopied(arrived ? 'Bajé la imagen: pégalo en WhatsApp junto con ella.' : undefined)
         /* Sólo se marca si el archivo llegó de verdad: un fallo de descarga no es un envío */
         if (!arrived) return
+        setHeart(value => value + 1)
+        await markAsSentOnDownload(post)
+    }
+
+    /* En el teléfono: la hoja de compartir con la imagen y el mensaje. Si no se pudo, se baja y se copia como en la computadora. */
+    const onShare = async () => {
+        if (!activeFile || regenerating || busy) return
+        const outcome = await pieceShare.share()
+        if (outcome === 'canceled') return
+        if (outcome === 'failed') return onDownload()
         setHeart(value => value + 1)
         await markAsSentOnDownload(post)
     }
@@ -293,18 +315,25 @@ const UnitGroupCard = ({ group, patchPost, index = 0 }: Props) => {
                     </div>}
                 </div>
 
+                {message && <PieceMessage message={message} />}
+
                 <button
                     type="button"
-                    disabled={!activeFile || regenerating || !!busy}
-                    onClick={onDownload}
+                    disabled={!activeFile || regenerating || !!busy || pieceShare.status === 'loading'}
+                    onClick={pieceShare.status === 'ready' ? onShare : onDownload}
                     className={cn(
                         'flex h-[42px] w-full cursor-pointer items-center justify-center gap-2 rounded-[13px] text-[13px] font-bold disabled:cursor-default disabled:opacity-60',
                         sent ? 'bg-emerald-500/14 text-emerald-700 transition-colors hover:bg-emerald-500/22 dark:text-emerald-400' : 'hoy-cta text-white',
                     )}
                 >
-                    {sent ? <CheckIcon className="size-4" /> : <DownloadIcon className="size-4" />}
-                    {busy === 'one' ? 'Descargando…' : sent ? 'Enviada · descargar otra vez' : 'Descargar para compartir'}
+                    {pieceShare.status === 'loading' ? <Loader2Icon className="size-4 animate-spin" /> : sent ? <CheckIcon className="size-4" /> : pieceShare.status === 'ready' ? <Share2Icon className="size-4" /> : <DownloadIcon className="size-4" />}
+                    {busy === 'one' ? 'Descargando…'
+                        : pieceShare.status === 'loading' ? 'Preparando la imagen…'
+                            : pieceShare.status === 'ready' ? (sent ? 'Enviada · compartir otra vez' : 'Compartir imagen y mensaje')
+                                : message ? (sent ? 'Enviada · descargar y copiar otra vez' : 'Descargar y copiar el mensaje')
+                                    : sent ? 'Enviada · descargar otra vez' : 'Descargar para compartir'}
                 </button>
+                {withSheet && isIOS() && <p className="-mt-1.5 text-[11.5px] leading-snug text-muted-foreground">{IOS_SHARE_HINT}</p>}
 
                 {total > 1 && (
                     <button type="button" disabled={!!busy} onClick={onDownloadAll} className="-mt-1 flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-[13px] border-[1.5px] border-primary/20 text-[12.5px] font-bold text-primary transition-colors hover:bg-primary/5 disabled:cursor-default disabled:opacity-60">

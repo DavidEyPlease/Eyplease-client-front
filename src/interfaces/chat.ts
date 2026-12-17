@@ -35,6 +35,8 @@ export interface IChatPiece {
 	kind?: 'library'
 	/** Sus formatos, las opciones de un pedido o las láminas de un carrusel de la Biblioteca */
 	files: IChatPieceFile[]
+	/** El mensaje que va con la pieza al compartirla (las metas de Zermat); null o ausente en las demás */
+	share_text?: string | null
 }
 
 export interface IChatMessage {

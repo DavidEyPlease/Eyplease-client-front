@@ -31,3 +31,33 @@ export const shareFilesWithMessage = (files: File[], message: string): Promise<v
 
 /** El aviso para iPhone, debajo del botón de compartir. */
 export const IOS_SHARE_HINT = 'En iPhone, WhatsApp no deja mandar las imágenes y el texto juntos: el mensaje se copia solo. Pégalo en WhatsApp antes de enviar.'
+
+/** ¿Este navegador abre la hoja de compartir con archivos? (el teléfono; también Safari y Chrome en Windows) */
+export const canShareFiles = (): boolean => {
+    if (typeof navigator === 'undefined' || typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') return false
+    try {
+        return navigator.canShare({ files: [new File([''], 'pieza.jpg', { type: 'image/jpeg' })] })
+    } catch {
+        return false
+    }
+}
+
+/** Copia un texto al portapapeles; dice si se pudo. */
+export const copyText = async (text: string): Promise<boolean> => {
+    try {
+        await navigator.clipboard.writeText(text)
+        return true
+    } catch {
+        return false
+    }
+}
+
+/**
+ * Una pieza con su mensaje (las metas de Zermat, `share_text`): el mensaje se copia ANTES —sin esperar, para que la hoja
+ * abra en el mismo toque— por si la app de destino lo deja fuera, y va con la imagen como este teléfono lo acepta
+ * (shareFilesWithMessage: en iPhone la imagen sola y el mensaje copiado para pegarlo; en Android, juntos).
+ */
+export const sharePieceWithMessage = (file: File, message: string): Promise<void> => {
+    navigator.clipboard?.writeText(message).catch(() => { /* sin portapapeles: el mensaje va en la hoja o sigue en pantalla */ })
+    return shareFilesWithMessage([file], message)
+}
