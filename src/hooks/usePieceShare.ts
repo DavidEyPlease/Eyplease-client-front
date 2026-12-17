@@ -69,6 +69,13 @@ export const toastMessageCopied = (description = 'Pégalo en WhatsApp junto con 
 
 export const toastCopyFailed = () => toast.error('No se pudo copiar el mensaje. Selecciónalo y cópialo a mano.')
 
+/** Tras bajar la pieza: avisa que el mensaje quedó copiado o, si el navegador no dejó, que se copie a mano. */
+export const announceCopied = async (copied: Promise<boolean> | null, arrived: boolean) => {
+    if (!copied) return
+    if (await copied) toastMessageCopied(arrived ? 'Bajé la imagen: pégalo en WhatsApp junto con ella.' : undefined)
+    else toastCopyFailed()
+}
+
 /** Nombre del archivo que se comparte: el de la persona, sin acentos ni signos. */
 export const pieceFileName = (name: string, ext: string) =>
     `${name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'pieza'}.${ext || 'jpg'}`

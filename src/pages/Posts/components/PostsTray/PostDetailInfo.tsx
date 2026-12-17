@@ -4,7 +4,7 @@ import PrimaryButton from '@/components/common/Button'
 import PieceMessage from '@/components/posts/PieceMessage'
 import { Button } from '@/components/ui/button'
 import useFiles from '@/hooks/useFiles'
-import usePieceShare, { copyPieceMessage, pieceFileName, toastMessageCopied } from '@/hooks/usePieceShare'
+import usePieceShare, { announceCopied, copyPieceMessage, pieceFileName } from '@/hooks/usePieceShare'
 import { IPost } from '@/interfaces/posts'
 import { IOS_SHARE_HINT, isIOS } from '@/lib/share'
 import { cn } from '@/lib/utils'
@@ -69,8 +69,9 @@ const PostDetailInfo = ({ post, media, mediaType }: Props) => {
 		/* El mensaje se copia en el mismo toque, antes de bajar la imagen */
 		const copied = copyPieceMessage(message)
 		const arrived = await downloadFile(activeFile.uri)
-		if (copied && await copied) toastMessageCopied(arrived ? 'Bajé la imagen: pégalo en WhatsApp junto con ella.' : undefined)
 		if (arrived) await markAsSentOnDownload(post)
+		/* El aviso del mensaje, al último: queda encima de «Marcada como enviada» */
+		await announceCopied(copied, arrived)
 	}
 
 	/* En el teléfono: la hoja de compartir con la imagen y el mensaje. Si no se pudo, se baja y se copia. */

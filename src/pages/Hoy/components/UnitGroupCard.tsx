@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { IconBySection } from '@/components/generics/IconBySection'
 import PieceMessage from '@/components/posts/PieceMessage'
 import useFiles from '@/hooks/useFiles'
-import usePieceShare, { copyPieceMessage, pieceFileName, toastMessageCopied } from '@/hooks/usePieceShare'
+import usePieceShare, { announceCopied, copyPieceMessage, pieceFileName } from '@/hooks/usePieceShare'
 import { NewsletterSectionKeys } from '@/interfaces/common'
 import { PermissionKeys } from '@/interfaces/permissions'
 import { IPost, PostTypes } from '@/interfaces/posts'
@@ -108,11 +108,13 @@ const UnitGroupCard = ({ group, patchPost, index = 0 }: Props) => {
         setBusy('one')
         const arrived = await downloadFile(activeFile.uri)
         setBusy(null)
-        if (copied && await copied) toastMessageCopied(arrived ? 'Bajé la imagen: pégalo en WhatsApp junto con ella.' : undefined)
         /* Sólo se marca si el archivo llegó de verdad: un fallo de descarga no es un envío */
-        if (!arrived) return
-        setHeart(value => value + 1)
-        await markAsSentOnDownload(post)
+        if (arrived) {
+            setHeart(value => value + 1)
+            await markAsSentOnDownload(post)
+        }
+        /* El aviso del mensaje, al último: queda encima de «Marcada como enviada» */
+        await announceCopied(copied, arrived)
     }
 
     /* En el teléfono: la hoja de compartir con la imagen y el mensaje. Si no se pudo, se baja y se copia como en la computadora. */

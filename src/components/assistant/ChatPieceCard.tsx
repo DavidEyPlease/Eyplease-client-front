@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 
 import { API_ROUTES } from '@/constants/api'
 import useFiles from '@/hooks/useFiles'
-import usePieceShare, { copyPieceMessage, pieceFileName, toastCopyFailed, toastMessageCopied } from '@/hooks/usePieceShare'
+import usePieceShare, { announceCopied, copyPieceMessage, pieceFileName, toastCopyFailed, toastMessageCopied } from '@/hooks/usePieceShare'
 import useRequestQuery from '@/hooks/useRequestQuery'
 import { IChatPiece, IChatPieceFile } from '@/interfaces/chat'
 import { copyText, IOS_SHARE_HINT, isIOS } from '@/lib/share'
@@ -89,9 +89,9 @@ const ChatPieceCard = ({ piece }: { piece: IChatPiece }) => {
 		/* El mensaje se copia en el mismo toque, antes de bajar la imagen */
 		const copied = copyPieceMessage(message)
 		const arrived = await downloadFile(file.uri, fileName(file, piece.files.indexOf(file)))
-		if (copied && await copied) toastMessageCopied(arrived ? 'Bajé la imagen: pégalo en WhatsApp junto con ella.' : undefined)
-		if (!arrived) return
-		await markSent()
+		if (arrived) await markSent()
+		/* El aviso del mensaje, al último: queda encima de «Marcada como enviada» */
+		await announceCopied(copied, arrived)
 	}
 
 	/* En el teléfono: la hoja de compartir con la imagen y el mensaje. Si no se pudo, se baja y se copia. */
@@ -183,11 +183,13 @@ const ChatPieceCard = ({ piece }: { piece: IChatPiece }) => {
 					<button
 						type="button"
 						onClick={pieceShare.status === 'ready' ? onShare : onDownload}
+						title={message ? (pieceShare.status === 'off' ? 'Baja la imagen y copia su mensaje' : 'Comparte la imagen con su mensaje') : undefined}
 						disabled={downloading || downloadingAll || piece.is_regenerating || pieceShare.status === 'loading'}
 						className="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-lg bg-primary-gradient px-3 py-1.5 text-[12px] font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-default disabled:opacity-60"
 					>
 						{(downloading && !downloadingAll) || pieceShare.status === 'loading' ? <Loader2Icon className="size-3.5 animate-spin" /> : pieceShare.status === 'ready' ? <Share2Icon className="size-3.5" /> : <DownloadIcon className="size-3.5" />}
-						{pieceShare.status === 'ready' || pieceShare.status === 'loading' ? 'Compartir con el mensaje' : message ? 'Descargar y copiar el mensaje' : 'Descargar'}
+						{/* En la tarjeta no cabe más: «Descargar» también copia el mensaje (y lo avisa) */}
+						{pieceShare.status === 'ready' || pieceShare.status === 'loading' ? 'Compartir' : 'Descargar'}
 					</button>
 					{message && (
 						<button
