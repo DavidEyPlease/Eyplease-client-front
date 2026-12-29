@@ -12,7 +12,7 @@ export interface BoletinDinamicoDatos {
 }
 
 export interface BoletinDinamicoOpciones {
-    /** La plantilla del mes: la 9 («CELEBRA») o la 10 («Papel en relieve»). Por omisión, la 9. */
+    /** La plantilla del mes: la 9 («CELEBRA»), la 10 («Papel en relieve»), la 11 («Navideña») o la 12 («Ovación»). Por omisión, la 9. */
     piel?: import('./plantilla').Piel
     /** Carpeta de las piezas de la plantilla. Por omisión /boletin/<piel>. */
     base?: string

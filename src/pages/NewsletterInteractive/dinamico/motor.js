@@ -20,8 +20,8 @@ export function crearBoletinDinamico(host, D, op = {}) {
         l.href = FUENTES
         document.head.appendChild(l)
     }
-    // la piel de la plantilla del mes: la 9 (CELEBRA), la 10 (Papel en relieve) o la 11 (Navideña, Blanco Perla)
-    const piel = op.piel === 'p10' || op.piel === 'p11' ? op.piel : 'p9'
+    // la piel de la plantilla del mes: la 9 (CELEBRA), la 10 (Papel en relieve), la 11 (Navideña, Blanco Perla) o la 12 (Ovación)
+    const piel = ['p10', 'p11', 'p12'].includes(op.piel) ? op.piel : 'p9'
     const base = op.base || `/boletin/${piel}`
     // En la app del teléfono el documento no hace scroll: lo hace un contenedor fijo que llega en `op.scroller`
     const desplazador = op.scroller || null
@@ -193,6 +193,13 @@ export function crearBoletinDinamico(host, D, op = {}) {
 
     /* ---------- pintar la página fija ---------- */
     $$('.mes').forEach(n => { n.textContent = MES })
+    {
+        // la 12: el mes de la portada va con la letra manuscrita del arte de Astra (una pieza por mes)
+        const letra = $('.mes-letra')
+        const nMes = MESES.indexOf(MES) + 1
+        if (letra && nMes) letra.src = `${base}/mes_${nMes}.webp`
+        else if (letra) letra.remove()
+    }
     $('.unidad').textContent = D.unidad
     const tituloAntes = document.title
     document.title = `Reconocimiento de ${MES} · ${D.unidad}`
@@ -242,6 +249,36 @@ export function crearBoletinDinamico(host, D, op = {}) {
                 const ang = -Math.PI / 2 + i * 2 * Math.PI / n
                 const st = `left:${(cx + Math.cos(ang) * r - d / 2).toFixed(0)}px;top:${(cy + Math.sin(ang) * r - d / 2).toFixed(0)}px;--s:${d}px;--d:${(.4 + i * .04).toFixed(2)}s;--o:1`
                 return `<span class="burbuja anillo" style="${st}">${cara(p)}</span>`
+            }).join('')
+            return
+        }
+        // la 12: las caras en media luna SOBRE el escenario, como el público de una gala (no rodean el título). Una fila en
+        // el teléfono, dos en la web; repartidas parejo a lo largo del arco y del tamaño que deja que no se toquen.
+        if (piel === 'p12') {
+            const tel = telefono()
+            const lista = con.slice(0, tel ? 13 : 28)
+            const cerca = tel ? lista.length : Math.ceil(lista.length * .58)
+            const W = em.width
+            const cx = em.left - ent.left + W / 2
+            const cy = em.top - ent.top + em.height * .66
+            const filas = [[lista.slice(0, cerca), .5, tel ? .47 : .4, 0], [lista.slice(cerca), .56, .535, .16]]
+            caja.innerHTML = filas.map(([quienes, a, b, corte], f) => {
+                if (!quienes.length) return ''
+                // el arco, medido en tramos cortos, para repartir por distancia y no por ángulo
+                const pts = Array.from({ length: 181 }, (_, i) => {
+                    const ang = -Math.PI * (1 - corte) + Math.PI * (1 - 2 * corte) * i / 180
+                    return [cx + Math.cos(ang) * a * W, cy + Math.sin(ang) * b * W]
+                })
+                const largo = [0]
+                for (let i = 1; i < pts.length; i++) largo.push(largo[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
+                const paso = largo[180] / quienes.length
+                const d = Math.round(Math.min(tel ? 38 : 58, paso * .9))
+                return quienes.map((p, i) => {
+                    const k = largo.findIndex(l => l >= paso * (i + .5))
+                    const [x, y] = pts[k < 0 ? 180 : k]
+                    const izq = Math.max(6, Math.min(ent.width - d - 6, x - d / 2))
+                    return `<span class="burbuja" style="left:${izq.toFixed(0)}px;top:${(y - d / 2).toFixed(0)}px;--s:${d}px;--d:${(.4 + (f * 6 + i) * .05).toFixed(2)}s;--t:${5 + (i % 4)}s;--dx:0px;--dy:${i % 2 ? 4 : -4}px;--o:1">${cara(p)}</span>`
+                }).join('')
             }).join('')
             return
         }

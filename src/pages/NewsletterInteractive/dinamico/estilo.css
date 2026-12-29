@@ -1077,6 +1077,77 @@ img { -webkit-user-drag: none; user-select: none; }
     .pagina[data-piel="p11"] .entrada .letras .l1 { width: 100%; }
 }
 
+/* =====================================================================================================
+   Piel de la Plantilla 12 («Ovación», ene-2027): noche de gala. Negro azulado, columnas de luz turquesa, escenario y
+   letras doradas del arte de Astra, y papel dorado que baja como en su hoja final. «Rosa» y «fucsia» son aquí los
+   turquesas de sus luces; «vino», los azules de la noche. Letras de su PDF: Lora (nombres) e Inter (cifras).
+   ===================================================================================================== */
+.pagina[data-piel="p12"] {
+    --marfil-rgb: 255, 248, 236; --marfil: #fff8ec; --hondo-rgb: 1, 16, 25;
+    --vino: #06414b; --vino-hondo: #01121b; --vino-medio: #042c38; --vino-rgb: 6, 65, 75; --vino-medio-rgb: 4, 44, 56;
+    --oro: #f0ce8f; --oro-rgb: 240, 206, 143; --oro-claro: #fff0cf; --oro-medio: #dcae64; --oro-hondo: #b5833c; --oro-hondo-rgb: 181, 131, 60;
+    --rosa: #86e6db; --rosa-rgb: 134, 230, 219; --fucsia: #17a99f; --fucsia-rgb: 23, 169, 159; --tinta: #06303a;
+    --foto-1: #2a7d86; --foto-2: #0f4f5a; --foto-3: #062c37; --mono-1: #0f6a73; --barra-2: #0f7f7a;
+    --display: 'Playfair Display', Georgia, serif; --nombre: 'Lora', Georgia, serif; --cifra: 'Inter', Arial, sans-serif;
+}
+.pagina[data-piel="p12"] .fondo {
+    background:
+        radial-gradient(60vw 60vh at 0% 45%, rgba(10, 120, 124, .34), transparent 70%),
+        radial-gradient(60vw 60vh at 100% 45%, rgba(10, 120, 124, .34), transparent 70%),
+        radial-gradient(70vw 40vh at 50% 104%, rgba(214, 160, 84, .2), transparent 70%),
+        linear-gradient(180deg, #010d15, #021a26 45%, #01101a);
+}
+.pagina[data-piel="p12"] .fondo::after { opacity: .45; }
+.pagina[data-piel="p12"] .columna { position: absolute; left: 0; top: 0; height: 100%; width: auto; max-width: 21vw; object-fit: cover; object-position: left top; opacity: var(--luz, .74); -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent); mask-image: linear-gradient(90deg, #000 45%, transparent); animation: columna 9s ease-in-out infinite alternate; }
+.pagina[data-piel="p12"] .columna.der { left: auto; right: 0; transform: scaleX(-1); animation-delay: -4.5s; }
+@keyframes columna { to { opacity: calc(var(--luz, .74) * .62); } }
+.pagina[data-piel="p12"] .ovacion { position: absolute; inset: 0; overflow: hidden; }
+.pagina[data-piel="p12"] .ovacion i { position: absolute; top: -30px; left: var(--x); width: var(--w); height: var(--h); border-radius: 1px; opacity: var(--o);
+    background: linear-gradient(135deg, #fff0cf, #e0b062 45%, #8d6228); animation: papel var(--t) linear var(--d) infinite; will-change: transform; }
+@keyframes papel {
+    0% { transform: translate3d(0, -4vh, 0) rotate(var(--g)) rotateX(0); }
+    50% { transform: translate3d(34px, 54vh, 0) rotate(calc(var(--g) + 160deg)) rotateX(420deg); }
+    100% { transform: translate3d(-12px, 110vh, 0) rotate(calc(var(--g) + 300deg)) rotateX(860deg); }
+}
+.pagina[data-piel="p12"] .ovacion b { position: absolute; left: var(--x); top: var(--y); width: var(--s); aspect-ratio: 1; background: var(--estrella) center / contain no-repeat; opacity: 0; animation: destello 6s ease-in-out var(--d) infinite; }
+@keyframes destello { 0%, 62%, 100% { opacity: 0; scale: .5; } 80% { opacity: .75; scale: 1; } }
+.pagina[data-piel="p12"] .barra { background: rgba(1, 16, 25, .72); box-shadow: 0 0 0 1px rgba(var(--oro-rgb), .3) inset, 0 18px 40px -24px rgba(0, 0, 0, .9); }
+.pagina[data-piel="p12"] .ir { color: #02202b; }
+/* la portada: RECONOCIMIENTO y el mes manuscrito, la Directora saliendo del abanico de luz */
+.pagina[data-piel="p12"] .entrada .letras { max-width: 640px; gap: 10px; }
+.pagina[data-piel="p12"] .entrada .letras .l1 { filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .55)); }
+.pagina[data-piel="p12"] .entrada .letras .mes-letra { width: min(74%, 440px); margin: -10px 0 6px 12%; animation-delay: .3s; filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .5)); }
+.pagina[data-piel="p12"] .foto-d { box-shadow: 0 0 0 3px var(--oro), 0 0 0 9px rgba(1, 18, 27, .9), 0 0 0 10.5px rgba(var(--oro-rgb), .7), 0 40px 80px -26px rgba(0, 0, 0, .9); }
+.pagina[data-piel="p12"] .aro-d { inset: -17px; box-shadow: 0 0 0 1px rgba(var(--oro-rgb), .35); }
+.pagina[data-piel="p12"] .resplandor-d { background: radial-gradient(closest-side, rgba(255, 214, 150, .34), rgba(23, 169, 159, .14) 58%, transparent 100%); }
+.pagina[data-piel="p12"] .abanico-d { position: absolute; left: 50%; bottom: 14%; width: 205%; aspect-ratio: 900 / 413; translate: -50% 0; background: var(--abanico) center bottom / contain no-repeat; pointer-events: none; animation: abanico 7s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes abanico { from { opacity: .72; scale: .98; } to { opacity: 1; scale: 1.03; } }
+/* el Cuadro de Honor: su escenario con el abanico, y las caras de la unidad alrededor */
+.pagina[data-piel="p12"] .cab-honor .emb { width: min(100%, 640px, 74vh); margin-top: min(9vw, 15vh); animation: none; filter: none; }
+.pagina[data-piel="p12"] .cab .kicker::before, .pagina[data-piel="p12"] .cab .kicker::after { content: ''; display: inline-block; width: 16px; height: 16px; margin: 0 9px; vertical-align: -3px; background: var(--estrella) center / contain no-repeat; }
+.pagina[data-piel="p12"] .flota { position: absolute; z-index: 0; width: clamp(34px, 4vw, 62px); height: auto; pointer-events: none; animation: titila 5s ease-in-out infinite alternate; }
+@keyframes titila { from { opacity: .35; scale: .86; } to { opacity: 1; scale: 1.06; } }
+.pagina[data-piel="p12"] main > section:has(> .flota) { position: relative; }
+.pagina[data-piel="p12"] .f-der { top: 70px; right: max(16px, 5vw); }
+.pagina[data-piel="p12"] .f-izq { top: 70px; left: max(16px, 5vw); animation-delay: -2.5s; }
+.pagina[data-piel="p12"] .f-bajo { top: auto; bottom: 44px; }
+.pagina[data-piel="p12"] .estrellas { --perla: #f1e6d2; --diamante: #c9e2ff; --zafiro: #5f9bff; --rubi: #ff5f7e; --esmeralda: #3fd79a; }
+.pagina[data-piel="p12"] .cierre > img.mk { width: 210px; opacity: 1; }
+/* los papeles claros (globos, ajustes) sobre la noche: marfil con letra azul */
+.pagina[data-piel="p12"] .globo, .pagina[data-piel="p12"] .ajustes { background: #fffaf0; color: var(--tinta); }
+.pagina[data-piel="p12"] .ajustes .kicker { color: #0f7f7a; }
+@media (prefers-reduced-motion: reduce) {
+    .pagina[data-piel="p12"] .ovacion i { display: none; }
+    .pagina[data-piel="p12"] :is(.columna, .flota, .abanico-d, .ovacion b) { animation: none; }
+}
+@media (max-width: 760px) {
+    .pagina[data-piel="p12"] .columna { max-width: 25vw; --luz: .34; }
+    .pagina[data-piel="p12"] .flota { width: 26px; }
+    .pagina[data-piel="p12"] .f-der, .pagina[data-piel="p12"] .f-izq { top: 58px; }
+    .pagina[data-piel="p12"] .entrada .letras .mes-letra { width: 66%; margin: -8px 0 2px 16%; }
+    .pagina[data-piel="p12"] .cab-honor .emb { width: min(100%, 400px); margin-top: min(28vw, 116px); }
+}
+
 .desliza { display: none; }
 @keyframes desliza { 50% { transform: translateX(5px); } }
 
@@ -1139,3 +1210,6 @@ img { -webkit-user-drag: none; user-select: none; }
     .caras-d .mi { width: 17px; height: 17px; margin-right: -6px; --mf: 6px; box-shadow: 0 0 0 1.5px var(--oro); }
     .caras-d .mas-d { margin-left: 8px; font-size: 9.5px; }
 }
+
+/* teléfonos angostos (360 px): sin «eyplease+» en la barra, para que quepa Ajustes */
+@media (max-width: 380px) { .barra .marca { display: none; } }
